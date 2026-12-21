@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VastuStep — Official Launch | Multi-Direction Stair &amp; House Vastu Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: #090e1a;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+    .blueprint-hero {
+      background-color: #090e1a;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.22), transparent 42%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .brand-pill-active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .tab-btn-active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 border border-emerald-400/40">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/20 shrink-0">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="brand-name-text text-base font-extrabold tracking-tight text-white truncate">VastuStep</div>
+          <div class="text-[10px] font-medium text-slate-400 uppercase tracking-widest hidden sm:block">Architecture &amp; Vastu Studio</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+        <a href="#features" class="hover:text-white transition-colors">Capabilities</a>
+        <a href="#preview" class="hover:text-white transition-colors">Interactive Demo</a>
+        <a href="#deploy" class="hover:text-white transition-colors">Go Live Guide</a>
+        <a href="#notify" class="hover:text-white transition-colors">Early Access</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="btn-share-launch" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition-colors">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          Share Launch
+        </button>
+        <a href="app.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition-all">
+          <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+          Launch App
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO LAUNCH SECTION -->
+  <section id="top" class="blueprint-hero relative overflow-hidden border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+      <!-- Live Brand Name Preview Bar -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-8">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Preview Brand Name:</span>
+        <button type="button" data-brand="VastuStep" data-domain="vastustep.in" class="brand-pill brand-pill-active px-3 py-1 rounded-full border border-slate-700 text-xs font-semibold transition-all">VastuStep</button>
+        <button type="button" data-brand="DishaCraft" data-domain="dishacraft.in" class="brand-pill px-3 py-1 rounded-full border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition-all">DishaCraft</button>
+        <button type="button" data-brand="VastuAxis" data-domain="vastuaxis.com" class="brand-pill px-3 py-1 rounded-full border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition-all">VastuAxis</button>
+        <button type="button" data-brand="ShilpaGrid" data-domain="shilpagrid.in" class="brand-pill px-3 py-1 rounded-full border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition-all">ShilpaGrid</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Official Launch Edition • Version 1.0 Ready
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+            Precision Stairs. <br />
+            <span class="bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-400 bg-clip-text text-transparent">Harmonious Vastu.</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Meet <strong class="brand-name-text text-white">VastuStep</strong>—the all-in-one browser studio for homeowners, architects, and civil contractors. Design multi-direction 2D/3D staircases and map compound gates, house main doors, and 9-zone Vastu room layouts to the exact inch.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="app.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-bold shadow-xl shadow-blue-600/30 transition-all">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              Launch <span class="brand-name-text">VastuStep</span> Studio
+            </a>
+            <a href="#preview" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+              <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+              Try Quick Preview
+            </a>
+          </div>
+
+          <!-- Launch Stats Row -->
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 max-w-lg">
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white font-mono">4 Shapes</div>
+              <div class="text-[11px] text-slate-400">Straight, L, U &amp; Spiral</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">32 Padas</div>
+              <div class="text-[11px] text-slate-400">Gate &amp; Main Door Zones</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-blue-400 font-mono">100% Free</div>
+              <div class="text-[11px] text-slate-400">Instant Browser Tool</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual: Architectural Blueprint Showcase Card -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400 brand-domain-text">vastustep.in</span>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">Live Blueprint</span>
+            </div>
+
+            <!-- Architectural SVG Preview Graphic -->
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3">
+              <svg viewBox="0 0 380 230" class="w-full h-auto" aria-label="VastuStep architectural preview">
+                <!-- Compound wall -->
+                <rect x="28" y="20" width="210" height="185" fill="#0f172a" stroke="#475569" stroke-width="2" rx="3" />
+                <!-- House footprint -->
+                <rect x="44" y="42" width="166" height="148" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+                <!-- 3x3 mandala grid -->
+                <line x1="99" y1="42" x2="99" y2="190" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="155" y1="42" x2="155" y2="190" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="44" y1="91" x2="210" y2="91" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="44" y1="141" x2="210" y2="141" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
+                <!-- Labels -->
+                <text x="182" y="69" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fbbf24">NE Pooja</text>
+                <text x="182" y="168" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fb923c">SE Kitchen</text>
+                <text x="72" y="168" text-anchor="middle" font-size="8.5" font-weight="700" fill="#818cf8">SW Master</text>
+                <text x="127" y="118" text-anchor="middle" font-size="8" font-weight="700" fill="#34d399">Center Open</text>
+                <!-- Gate & Door -->
+                <line x1="28" y1="86" x2="28" y2="114" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
+                <line x1="44" y1="90" x2="44" y2="110" stroke="#3b82f6" stroke-width="5" stroke-linecap="round" />
+                <line x1="28" y1="100" x2="44" y2="100" stroke="#10b981" stroke-width="1.5" stroke-dasharray="2 2" />
+                <text x="14" y="103" text-anchor="middle" font-size="7" font-weight="800" fill="#34d399" transform="rotate(-90 14 103)">GATE W4</text>
+
+                <!-- 3D Isometric L-Stair mini illustration on right -->
+                <g transform="translate(254, 48)">
+                  <rect x="0" y="0" width="110" height="145" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
+                  <text x="55" y="18" text-anchor="middle" font-size="8.5" font-weight="700" fill="#93c5fd">3D L-STAIR</text>
+                  <!-- Steps -->
+                  <polygon points="18,118 46,118 46,108 18,108" fill="#2563eb" stroke="#60a5fa" stroke-width="0.8" />
+                  <polygon points="24,108 52,108 52,98 24,98" fill="#2563eb" stroke="#60a5fa" stroke-width="0.8" />
+                  <polygon points="30,98 58,98 58,88 30,88" fill="#3b82f6" stroke="#93c5fd" stroke-width="0.8" />
+                  <polygon points="36,88 64,88 64,78 36,78" fill="#3b82f6" stroke="#93c5fd" stroke-width="0.8" />
+                  <!-- Landing -->
+                  <polygon points="42,78 76,78 86,68 52,68" fill="#6366f1" stroke="#a5b4fc" stroke-width="0.8" />
+                  <!-- Flight 2 -->
+                  <polygon points="56,68 88,68 88,58 56,58" fill="#16a34a" stroke="#4ade80" stroke-width="0.8" />
+                  <polygon points="62,58 94,58 94,48 62,48" fill="#16a34a" stroke="#4ade80" stroke-width="0.8" />
+                  <polygon points="68,48 100,48 100,38 68,38" fill="#22c55e" stroke="#86efac" stroke-width="0.8" />
+                  <text x="55" y="135" text-anchor="middle" font-size="8" font-family="monospace" fill="#34d399">35.2° • CW</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Live Launch Countdown / Status -->
+            <div class="flex items-center justify-between bg-slate-900/90 rounded-xl px-4 py-3 border border-slate-800">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">System Status</div>
+                <div class="text-xs font-semibold text-white">All Calculators &amp; Vastu Modules Active</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold border border-emerald-500/30">v1.0 LIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE CAPABILITIES -->
+  <section id="features" class="py-16 bg-slate-950 border-b border-slate-800/80 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">What's Inside <span class="brand-name-text">VastuStep</span></span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">Built for Real Construction Sites</h2>
+        <p class="text-sm text-slate-400 mt-2">Everything you need to go from rough plot measurements to contractor-ready stair and Vastu specifications in minutes.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="glass-card rounded-2xl p-6 space-y-3 hover:border-blue-500/50 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center">
+            <i data-lucide="box" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Multi-Direction 2D &amp; 3D Stairs</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Calculate Straight, L-Shaped, U-Shaped dog-leg, and Spiral stairs with synchronized 2D compass blueprints and interactive 3D orbit previews.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-3 hover:border-emerald-500/50 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="door-open" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Compound Gate &amp; Main Door Padas</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Independently set your compound wall gate and inner house main wall length to get exact tape-measure distances for auspicious Vastu padas.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-3 hover:border-amber-500/50 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">9-Zone Vastu Mandala</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Instant room placement for Pooja, Kitchen, Master Bedroom, Living Hall, Toilets, Borewell, Overhead Tank, and open Brahmasthan.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-3 hover:border-indigo-500/50 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Concrete, CSV &amp; Print Sheets</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Automatic M20 concrete, cement bags, sand, aggregate, and rebar estimates, plus 1-click CSV step schedules and print-ready sheets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MINI QUICK-PREVIEW WIDGET -->
+  <section id="preview" class="py-16 bg-slate-900/50 border-b border-slate-800/80 scroll-mt-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Try It Before Launching</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Instant Plot &amp; Stair Quick Check</h2>
+          </div>
+          <span class="text-xs font-mono text-slate-400">Live Vastu + Stair Preview</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div>
+            <label for="quick-facing" class="block text-xs font-semibold text-slate-300 mb-1.5">Plot Facing Direction</label>
+            <select id="quick-facing" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+              <option value="W">West-Facing Plot</option>
+              <option value="N">North-Facing Plot</option>
+              <option value="E">East-Facing Plot</option>
+              <option value="S">South-Facing Plot</option>
+            </select>
+          </div>
+          <div>
+            <label for="quick-wall" class="block text-xs font-semibold text-slate-300 mb-1.5">House Main Wall Length (ft)</label>
+            <input id="quick-wall" type="number" value="35" min="15" max="100" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="quick-height" class="block text-xs font-semibold text-slate-300 mb-1.5">Floor-to-Floor Height (ft)</label>
+            <input id="quick-height" type="number" value="10" min="7" max="16" step="0.5" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-slate-950/80 border border-emerald-500/30 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Main Gate &amp; Door Pada</div>
+            <div id="out-quick-gate" class="text-base font-bold text-white mt-1">W4 (Pushpadanta)</div>
+            <div id="out-quick-door-dist" class="text-xs font-mono text-emerald-300 mt-1">Door center: 13' 7" from SW</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-blue-500/30 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Optimal Odd Risers</div>
+            <div id="out-quick-risers" class="text-base font-bold text-white font-mono mt-1">17 Risers @ 7.06"</div>
+            <div id="out-quick-stair-dir" class="text-xs text-blue-300 mt-1">East → West • Clockwise</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-amber-500/30 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Key Vastu Zones</div>
+            <div class="text-sm font-bold text-white mt-1">Pooja NE • Kitchen SE</div>
+            <div class="text-xs text-amber-300 mt-1">Master SW • Center Open</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GO LIVE / DEPLOYMENT GUIDE -->
+  <section id="deploy" class="py-16 bg-slate-950 border-b border-slate-800/80 scroll-mt-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Publish in 60 Seconds</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How to Take <span class="brand-name-text">VastuStep</span> Live</h2>
+        </div>
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800" role="tablist">
+          <button type="button" data-host="netlify" class="host-tab tab-btn-active px-3 py-1.5 rounded-md text-xs font-semibold transition-colors">Netlify Drop</button>
+          <button type="button" data-host="github" class="host-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">GitHub Pages</button>
+          <button type="button" data-host="vercel" class="host-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Vercel</button>
+        </div>
+      </div>
+
+      <div id="host-steps" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Launch Announcement Copy Box -->
+      <div class="mt-6 glass-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold text-white">Ready-to-Post Launch Announcement (WhatsApp / LinkedIn)</div>
+          <p id="launch-post-preview" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="btn-copy-post" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          Copy Launch Post
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EARLY ACCESS / LAUNCH NOTIFY FORM -->
+  <section id="notify" class="py-16 blueprint-hero scroll-mt-16">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+      <div class="glass-card rounded-2xl p-8 shadow-2xl space-y-5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg">
+          <i data-lucide="rocket" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Get Launch Updates for <span class="brand-name-text">VastuStep</span></h2>
+        <p class="text-sm text-slate-300">Join architects, builders, and homeowners receiving new floor-plan templates, 3D stair upgrades, and Vastu updates.</p>
+
+        <form id="notify-form" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
+          <input id="inp-email" type="email" required placeholder="Enter your email address" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition-colors shrink-0">Notify Me</button>
+        </form>
+        <p id="notify-feedback" class="hidden text-xs font-semibold text-emerald-400"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 border-t border-slate-800/80 py-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-white brand-name-text">VastuStep</span>
+        <span>•</span>
+        <span>Multi-Direction Stair &amp; House Vastu Studio</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#features" class="hover:text-white transition-colors">Capabilities</a>
+        <a href="#preview" class="hover:text-white transition-colors">Quick Check</a>
+        <a href="#deploy" class="hover:text-white transition-colors">Go Live</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Launch Modal -->
+  <div id="launch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="rocket" class="w-4 h-4 text-blue-400"></i>
+          Launch <span class="brand-name-text">VastuStep</span> Studio
+        </h3>
+        <button id="btn-close-modal" type="button" aria-label="Close modal" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Your <strong class="brand-name-text text-white">VastuStep</strong> launch page is ready! To connect this landing page to your calculator app on your live domain, place both files in the same folder:
+      </p>
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-slate-300 space-y-1">
+        <div><span class="text-emerald-400">index.html</span> — This Launch Page</div>
+        <div><span class="text-blue-400">app.html</span> — Your Stair &amp; Vastu Calculator</div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-modal-done" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      brand: 'VastuStep',
+      domain: 'vastustep.in',
+      host: 'netlify'
+    };
+
+    const HOST_GUIDES = {
+      netlify: [
+        { step: '01', title: 'Put Files in One Folder', desc: 'Save this launch page as index.html and your stair & Vastu calculator as app.html inside a single folder.' },
+        { step: '02', title: 'Drag & Drop to Netlify', desc: 'Open app.netlify.com/drop in your browser and drag the folder onto the page—no coding or CLI required.' },
+        { step: '03', title: 'Connect Custom Domain', desc: 'Get an instant live HTTPS link in 10 seconds, then optionally connect your custom domain (e.g. vastustep.in).' }
+      ],
+      github: [
+        { step: '01', title: 'Create a GitHub Repo', desc: 'Create a free public repository named after your brand (e.g. vastustep) and upload index.html and app.html.' },
+        { step: '02', title: 'Enable GitHub Pages', desc: 'Go to Settings → Pages → Source: Deploy from branch (main / root) and click Save.' },
+        { step: '03', title: 'Share Your Live URL', desc: 'Your site goes live at username.github.io/vastustep with free HTTPS and unlimited static traffic.' }
+      ],
+      vercel: [
+        { step: '01', title: 'Import Project Folder', desc: 'Sign in to vercel.com and import your GitHub repository or upload your static HTML folder.' },
+        { step: '02', title: 'Zero-Config Deploy', desc: 'Keep the default Static HTML preset—Vercel builds and deploys globally across edge servers in seconds.' },
+        { step: '03', title: 'Attach Your Domain', desc: 'Add your custom domain in Project Settings → Domains for automatic SSL certificates.' }
+      ]
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function updateBrandUI() {
+      document.querySelectorAll('.brand-name-text').forEach(el => el.textContent = state.brand);
+      document.querySelectorAll('.brand-domain-text').forEach(el => el.textContent = state.domain);
+      document.title = `${state.brand} — Official Launch | Multi-Direction Stair & House Vastu Studio`;
+      document.getElementById('launch-post-preview').textContent =
+        `🚀 Excited to launch ${state.brand}! Plan Straight, L-shaped, U-shaped & Spiral staircases in 2D/3D and calculate exact Vastu positions for your Compound Gate, House Main Door & rooms—all free in your browser.`;
+    }
+
+    function updateQuickPreview() {
+      const facing = document.getElementById('quick-facing').value;
+      const wallFt = Math.max(10, parseFloat(document.getElementById('quick-wall').value) || 35);
+      const heightFt = Math.max(6, parseFloat(document.getElementById('quick-height').value) || 10);
+
+      const meta = {
+        W: { pada: 'W4 (Pushpadanta)', ref: 'SW', stair: 'East → West • Clockwise' },
+        N: { pada: 'N4 (Bhallata)', ref: 'NW', stair: 'East → West • Clockwise' },
+        E: { pada: 'E4 (Indra)', ref: 'NE', stair: 'East → West • Clockwise' },
+        S: { pada: 'S4 (Grihakshata)', ref: 'SE', stair: 'North → South • Clockwise' }
+      }[facing];
+
+      const centerFt = (3.5 / 9) * wallFt;
+      const ft = Math.floor(centerFt);
+      const inch = Math.round((centerFt - ft) * 12);
+
+      let risers = Math.max(3, Math.round((heightFt * 12) / 6.7));
+      if (risers % 2 === 0) risers += 1;
+      const riserIn = (heightFt * 12) / risers;
+
+      document.getElementById('out-quick-gate').textContent = meta.pada;
+      document.getElementById('out-quick-door-dist').textContent = `Door center: ${ft}' ${inch}" from ${meta.ref}`;
+      document.getElementById('out-quick-risers').textContent = `${risers} Risers @ ${riserIn.toFixed(2)}"`;
+      document.getElementById('out-quick-stair-dir').textContent = meta.stair;
+    }
+
+    function renderHostSteps() {
+      const items = HOST_GUIDES[state.host];
+      document.getElementById('host-steps').innerHTML = items.map(item => `
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <div class="text-xs font-mono font-bold text-blue-400">STEP ${item.step}</div>
+          <h3 class="text-sm font-bold text-white">${item.title}</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Brand name switcher
+      document.querySelectorAll('.brand-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.brand = btn.dataset.brand;
+          state.domain = btn.dataset.domain;
+          document.querySelectorAll('.brand-pill').forEach(b => {
+            b.classList.toggle('brand-pill-active', b === btn);
+            b.classList.toggle('text-slate-300', b !== btn);
+          });
+          updateBrandUI();
+          showToast(`Previewing brand: ${state.brand}`);
+        });
+      });
+
+      // Host tabs
+      document.querySelectorAll('.host-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.host = btn.dataset.host;
+          document.querySelectorAll('.host-tab').forEach(b => {
+            b.classList.toggle('tab-btn-active', b === btn);
+            b.classList.toggle('text-slate-400', b !== btn);
+          });
+          renderHostSteps();
+        });
+      });
+
+      // Quick preview inputs
+      ['quick-facing', 'quick-wall', 'quick-height'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateQuickPreview);
+      });
+
+      // Copy launch announcement
+      document.getElementById('btn-copy-post').addEventListener('click', () => {
+        copyText(document.getElementById('launch-post-preview').textContent, 'Launch announcement copied!');
+      });
+      document.getElementById('btn-share-launch').addEventListener('click', () => {
+        copyText(document.getElementById('launch-post-preview').textContent, 'Launch message copied to share!');
+      });
+
+      // Launch modal
+      const modal = document.getElementById('launch-modal');
+      const openBtn = document.getElementById('btn-open-launch-modal'); if (openBtn) openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-modal-done').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      // Notify form
+      document.getElementById('notify-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('inp-email').value.trim();
+        if (!email) return;
+        const fb = document.getElementById('notify-feedback');
+        fb.textContent = `You're on the ${state.brand} launch list (${email}).`;
+        fb.classList.remove('hidden');
+        document.getElementById('inp-email').value = '';
+        showToast(`Subscribed to ${state.brand} updates!`);
+      });
+
+      updateBrandUI();
+      updateQuickPreview();
+      renderHostSteps();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VastuStep — Automatic Multi-Direction Stair Calculator &amp; 3D Planner</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .blueprint-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .blueprint-dark {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .hero-grid {
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(79, 70, 229, 0.18), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    .tab-active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+    }
+    .pill-active {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Website Navigation -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">VastuStep</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">Automatic Multi-Direction Stair Planner</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        <a href="index.html" class="hover:text-blue-600 transition-colors">Home</a>
+        <a href="#calculator" class="hover:text-blue-600 transition-colors">Stair Calculator</a>
+        <a href="#vastu-planner" class="hover:text-blue-600 transition-colors text-emerald-700 font-bold">House Vastu</a>
+        <a href="#layouts" class="hover:text-blue-600 transition-colors">Stair Directions</a>
+        <a href="#standards" class="hover:text-blue-600 transition-colors">Code &amp; Vastu</a>
+        <a href="#projects" class="hover:text-blue-600 transition-colors flex items-center gap-1">
+          Saved
+          <span id="nav-saved-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 text-slate-700 font-mono">0</span>
+        </a>
+        <a href="#faq" class="hover:text-blue-600 transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="Unit system">
+          <button id="btn-unit-ft" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">ft / in</button>
+          <button id="btn-unit-mm" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors">mm / m</button>
+        </div>
+        <button id="btn-mobile-menu" type="button" aria-label="Toggle menu" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm font-medium text-slate-700">
+      <a href="#calculator" class="mobile-nav-link block py-1.5 hover:text-blue-600">Interactive Stair Calculator</a>
+      <a href="#vastu-planner" class="mobile-nav-link block py-1.5 text-emerald-700 font-semibold hover:text-emerald-800">House Vastu Plot Planner</a>
+      <a href="#layouts" class="mobile-nav-link block py-1.5 hover:text-blue-600">Stair Directions &amp; Shapes</a>
+      <a href="#standards" class="mobile-nav-link block py-1.5 hover:text-blue-600">Building Code &amp; Vastu</a>
+      <a href="#projects" class="mobile-nav-link block py-1.5 hover:text-blue-600">Saved Designs</a>
+      <a href="#faq" class="mobile-nav-link block py-1.5 hover:text-blue-600">FAQ</a>
+    </div>
+  </header>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2 border border-slate-700">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="hero-grid text-white border-b border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            2D Compass Blueprint • 3D Orbit • RCC Concrete Estimator
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Automatic Stair Calculator for <span class="text-blue-400">Every Direction</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Plan Straight, L-shaped, U-shaped dog-leg, and Spiral staircases with exact compass orientation, Clockwise or Anti-Clockwise turns, Blondel comfort checks, and instant material quantities.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#calculator" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              Open Calculator Studio
+            </a>
+            <a href="#vastu-planner" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition-all">
+              <i data-lucide="home" class="w-4 h-4"></i>
+              House Vastu Planner
+            </a>
+            <a href="#layouts" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-all">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              Compare Layouts
+            </a>
+          </div>
+        </div>
+
+        <!-- Live Active Design Snapshot Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Active Design Snapshot</span>
+              </div>
+              <span id="hero-layout-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">L-Shaped • Clockwise</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-slate-800/70 p-3 border border-slate-700/50">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ascent Direction</div>
+                <div id="hero-dir" class="text-sm font-bold text-white mt-0.5">East → West</div>
+              </div>
+              <div class="rounded-xl bg-slate-800/70 p-3 border border-slate-700/50">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Risers &amp; Pitch</div>
+                <div id="hero-risers" class="text-sm font-bold text-white font-mono mt-0.5">17 @ 35.2°</div>
+              </div>
+              <div class="rounded-xl bg-slate-800/70 p-3 border border-slate-700/50">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Floor Footprint</div>
+                <div id="hero-footprint" class="text-sm font-bold text-blue-300 font-mono mt-0.5">10' 2" × 9' 4"</div>
+              </div>
+              <div class="rounded-xl bg-slate-800/70 p-3 border border-slate-700/50">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Est. Concrete</div>
+                <div id="hero-concrete" class="text-sm font-bold text-emerald-300 font-mono mt-0.5">72.4 cu.ft</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span>Updates live as you edit below</span>
+              <a href="#calculator" class="text-blue-400 hover:text-blue-300 font-semibold inline-flex items-center gap-1">
+                Customize <i data-lucide="arrow-down" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CALCULATOR STUDIO -->
+  <main id="calculator" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 scroll-mt-16">
+    <!-- Studio Toolbar + Quick Presets -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Quick Presets:</span>
+        <button type="button" data-preset="home-straight" class="preset-btn px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-full hover:border-blue-400 hover:text-blue-700 transition-colors">Straight 10 ft</button>
+        <button type="button" data-preset="l-clockwise" class="preset-btn px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-full hover:border-blue-400 hover:text-blue-700 transition-colors">L-Shape Clockwise</button>
+        <button type="button" data-preset="u-dogleg" class="preset-btn px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-full hover:border-blue-400 hover:text-blue-700 transition-colors">U-Shape Dog-Leg</button>
+        <button type="button" data-preset="vastu-ew" class="preset-btn px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-full hover:border-blue-400 hover:text-blue-700 transition-colors">East → West (Vastu)</button>
+        <button type="button" data-preset="spiral-terrace" class="preset-btn px-2.5 py-1 text-xs font-medium bg-white border border-slate-200 rounded-full hover:border-blue-400 hover:text-blue-700 transition-colors">Spiral Terrace</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btn-save-project" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors">
+          <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+          Save Design
+        </button>
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          Export CSV
+        </button>
+        <button id="btn-copy-summary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          Copy Specs
+        </button>
+        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          Print Sheet
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT PANEL: Controls -->
+      <section class="lg:col-span-4 space-y-4 no-print">
+        <!-- 1. Stair Shape & Direction -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-blue-600"></i>
+              1. Stair Shape &amp; Direction
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-4" id="layout-buttons">
+            <button type="button" data-layout="straight" class="layout-btn flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 text-left transition-all hover:bg-slate-50">
+              <span class="w-7 h-7 rounded bg-slate-100 flex items-center justify-center text-slate-700 shrink-0 font-mono text-xs font-bold">↑</span>
+              <div>
+                <div class="text-xs font-semibold">Straight</div>
+                <div class="text-[10px] text-slate-500">Single flight</div>
+              </div>
+            </button>
+            <button type="button" data-layout="l-shape" class="layout-btn flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 text-left transition-all hover:bg-slate-50">
+              <span class="w-7 h-7 rounded bg-slate-100 flex items-center justify-center text-slate-700 shrink-0 font-mono text-xs font-bold">↱</span>
+              <div>
+                <div class="text-xs font-semibold">L-Shaped</div>
+                <div class="text-[10px] text-slate-500">90° turn</div>
+              </div>
+            </button>
+            <button type="button" data-layout="u-shape" class="layout-btn flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 text-left transition-all hover:bg-slate-50">
+              <span class="w-7 h-7 rounded bg-slate-100 flex items-center justify-center text-slate-700 shrink-0 font-mono text-xs font-bold">↷</span>
+              <div>
+                <div class="text-xs font-semibold">U-Shaped</div>
+                <div class="text-[10px] text-slate-500">180° dog-leg</div>
+              </div>
+            </button>
+            <button type="button" data-layout="spiral" class="layout-btn flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 text-left transition-all hover:bg-slate-50">
+              <span class="w-7 h-7 rounded bg-slate-100 flex items-center justify-center text-slate-700 shrink-0 font-mono text-xs font-bold">↻</span>
+              <div>
+                <div class="text-xs font-semibold">Spiral</div>
+                <div class="text-[10px] text-slate-500">Helical 360°</div>
+              </div>
+            </button>
+          </div>
+
+          <div id="turn-dir-group" class="mb-4">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Turn / Rotation Direction (Going Up)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-turn-right" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                Right (Clockwise)
+              </button>
+              <button type="button" id="btn-turn-left" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Left (Anti-CW)
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Starting Ascent Direction (Compass)</label>
+            <div class="grid grid-cols-2 gap-2" id="compass-buttons">
+              <button type="button" data-dir="W" class="compass-btn px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-center transition-all">East → West</button>
+              <button type="button" data-dir="S" class="compass-btn px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-center transition-all">North → South</button>
+              <button type="button" data-dir="E" class="compass-btn px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-center transition-all">West → East</button>
+              <button type="button" data-dir="N" class="compass-btn px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-center transition-all">South → North</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Core Dimensions -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="ruler" class="w-3.5 h-3.5 text-blue-600"></i>
+              2. Dimensions
+            </h2>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="chk-auto-risers" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              Auto Risers
+            </label>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-height" class="font-semibold text-slate-700">Floor-to-Floor Height</label>
+              <span id="lbl-height-val" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-height" type="range" min="1500" max="5000" step="25" class="flex-1" />
+              <input id="inp-height" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-primary text-[11px] font-semibold text-slate-500 w-6">ft</span>
+            </div>
+          </div>
+
+          <div id="width-group">
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-width" class="font-semibold text-slate-700">Staircase Width</label>
+              <span id="lbl-width-val" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-width" type="range" min="750" max="2000" step="25" class="flex-1" />
+              <input id="inp-width" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-primary text-[11px] font-semibold text-slate-500 w-6">ft</span>
+            </div>
+          </div>
+
+          <div id="spiral-dia-group" class="hidden">
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-spiral-dia" class="font-semibold text-slate-700">Spiral Outer Diameter</label>
+              <span id="lbl-spiral-dia-val" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-spiral-dia" type="range" min="1200" max="3000" step="50" class="flex-1" />
+              <input id="inp-spiral-dia" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-primary text-[11px] font-semibold text-slate-500 w-6">ft</span>
+            </div>
+          </div>
+
+          <div id="auto-riser-group">
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-target-riser" class="font-semibold text-slate-700">Target Riser Height</label>
+              <span id="lbl-target-riser-val" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-target-riser" type="range" min="130" max="210" step="2" class="flex-1" />
+              <input id="inp-target-riser" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-small text-[11px] font-semibold text-slate-500 w-6">in</span>
+            </div>
+            <label class="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+              <input id="chk-odd-risers" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              Prefer Odd Number of Risers (Vastu / Standard)
+            </label>
+          </div>
+
+          <div id="manual-riser-group" class="hidden">
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-riser-count" class="font-semibold text-slate-700">Number of Risers</label>
+              <span id="lbl-manual-risers" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-riser-count" type="range" min="4" max="32" step="1" class="flex-1" />
+              <input id="inp-riser-count" type="number" min="4" max="40" step="1" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="text-[11px] font-semibold text-slate-500 w-6">nos</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-tread" class="font-semibold text-slate-700">Tread Depth (Going)</label>
+              <span id="lbl-tread-val" class="font-mono font-semibold text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-tread" type="range" min="200" max="350" step="5" class="flex-1" />
+              <input id="inp-tread" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-small text-[11px] font-semibold text-slate-500 w-6">in</span>
+            </div>
+          </div>
+
+          <div id="split-group" class="pt-2 border-t border-slate-100 space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="rng-split" class="font-semibold text-slate-700">Flight 1 / Flight 2 Split</label>
+                <span id="lbl-split-val" class="font-mono font-semibold text-slate-700"></span>
+              </div>
+              <input id="rng-split" type="range" min="20" max="80" step="1" class="w-full" />
+            </div>
+
+            <div id="gap-group" class="hidden">
+              <div class="flex justify-between text-xs mb-1">
+                <label for="inp-gap" class="font-semibold text-slate-700">Well Gap (Between Flights)</label>
+                <span id="lbl-gap-val" class="font-mono font-semibold text-blue-700"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="rng-gap" type="range" min="50" max="900" step="25" class="flex-1" />
+                <input id="inp-gap" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+                <span class="unit-small text-[11px] font-semibold text-slate-500 w-6">in</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inp-slab" class="font-semibold text-slate-700">Upper Slab &amp; Waist Thickness</label>
+              <span id="lbl-slab-val" class="font-mono font-semibold text-slate-600"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rng-slab" type="range" min="100" max="300" step="10" class="flex-1" />
+              <input id="inp-slab" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+              <span class="unit-small text-[11px] font-semibold text-slate-500 w-6">in</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: KPIs, Visualizers & Details -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- Direction Banner -->
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-900" id="dir-summary-title">East → West Ascent</div>
+              <div class="text-xs text-slate-600" id="dir-summary-desc">Starts East, climbs straight toward West.</div>
+            </div>
+          </div>
+          <div id="vastu-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 self-start sm:self-center">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="vastu-badge-text">Vastu Favorable</span>
+          </div>
+        </div>
+
+        <!-- Primary KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Risers / Treads</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-risers" class="text-xl font-bold text-slate-900 font-mono">17</span>
+              <span class="text-xs text-slate-400">/</span>
+              <span id="kpi-treads" class="text-base font-semibold text-slate-600 font-mono">16</span>
+            </div>
+            <div id="kpi-riser-height" class="text-[11px] text-blue-700 font-medium mt-0.5">7.06 in each</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Footprint (L × W)</div>
+            <div id="kpi-footprint" class="mt-1 text-base sm:text-lg font-bold text-slate-900 font-mono leading-tight">10' 2" × 9' 4"</div>
+            <div id="kpi-area" class="text-[11px] text-slate-500 font-medium mt-0.5">94.9 sq.ft floor space</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Stair Pitch</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpi-angle" class="text-xl font-bold text-slate-900 font-mono">35.2°</span>
+            </div>
+            <div id="kpi-angle-badge" class="text-[11px] font-semibold text-emerald-700 mt-0.5">Ideal (30°–37°)</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Comfort (2R + T)</div>
+            <div id="kpi-blondel" class="mt-1 text-xl font-bold text-slate-900 font-mono">24.1 in</div>
+            <div id="kpi-blondel-badge" class="text-[11px] font-semibold text-emerald-700 mt-0.5">Ideal Comfort</div>
+          </div>
+        </div>
+
+        <!-- Visualizer Card -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 no-print" role="tablist">
+              <button type="button" data-view="split" class="view-tab px-3 py-1 text-xs font-semibold rounded-md transition-all">Split View</button>
+              <button type="button" data-view="plan" class="view-tab px-3 py-1 text-xs font-semibold rounded-md transition-all">2D Plan</button>
+              <button type="button" data-view="elevation" class="view-tab px-3 py-1 text-xs font-semibold rounded-md transition-all">Elevation</button>
+              <button type="button" data-view="3d" class="view-tab px-3 py-1 text-xs font-semibold rounded-md transition-all">3D Orbit</button>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <span id="viz-hint" class="hidden sm:inline">Drag 3D view to rotate • Scroll to zoom</span>
+              <button id="btn-reset-3d" type="button" class="px-2 py-1 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-[11px] no-print">Reset 3D</button>
+            </div>
+          </div>
+
+          <div id="viz-container" class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div id="panel-plan" class="relative blueprint-grid p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top-Down Plan (with Compass)</span>
+                <span id="plan-scale-note" class="text-[10px] font-mono text-slate-400">UP arrow shows ascent</span>
+              </div>
+              <div class="relative w-full h-80 flex items-center justify-center">
+                <svg id="svg-plan" class="w-full h-full" viewBox="0 0 500 380" preserveAspectRatio="xMidYMid meet"></svg>
+              </div>
+            </div>
+
+            <div id="panel-3d" class="relative blueprint-dark p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Interactive 3D Preview</span>
+                <span id="3d-angle-readout" class="text-[10px] font-mono text-slate-400">Drag to orbit</span>
+              </div>
+              <div class="relative w-full h-80">
+                <canvas id="canvas-3d" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+              </div>
+            </div>
+
+            <div id="panel-elevation" class="hidden relative blueprint-grid p-3 flex flex-col md:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Side Elevation &amp; Geometry</span>
+                <span id="elev-stringer-note" class="text-[10px] font-mono text-slate-500"></span>
+              </div>
+              <div class="relative w-full h-80 flex items-center justify-center">
+                <svg id="svg-elevation" class="w-full h-full" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid meet"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Engineering & Material Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+              Geometry &amp; Safety Check
+            </h3>
+            <dl class="space-y-2 text-xs" id="spec-list"></dl>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
+              RCC Concrete &amp; Material Estimate
+            </h3>
+            <dl class="space-y-2 text-xs" id="material-list"></dl>
+            <p class="mt-3 text-[11px] text-slate-400">
+              Approximate M20 concrete estimate (waist slab + triangular steps + landing). Add 10% for wastage.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Riser Elevation Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <button id="btn-toggle-table" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="table" class="w-3.5 h-3.5 text-blue-600"></i>
+              Step-by-Step Level Schedule (<span id="table-step-count">17</span> Risers)
+            </span>
+            <i id="table-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+          </button>
+          <div id="step-table-wrap" class="hidden border-t border-slate-200 max-h-64 overflow-y-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 font-semibold sticky top-0 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2">Riser #</th>
+                  <th class="px-4 py-2">Section</th>
+                  <th class="px-4 py-2">Direction</th>
+                  <th class="px-4 py-2 text-right">Cumulative Height</th>
+                </tr>
+              </thead>
+              <tbody id="step-table-body" class="divide-y divide-slate-100 font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+  <!-- HOUSE VASTU PLOT PLANNER SECTION -->
+  <section id="vastu-planner" class="bg-emerald-50/40 border-t border-slate-200 py-14 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            Plot-Based House Vastu Planner
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Main Gate, Main Door &amp; Room Vastu Suggestions</h2>
+          <p class="text-sm text-slate-600 mt-1.5">Enter your plot dimensions and road-facing direction to generate a scaled 9-zone Vastu Purusha Mandala blueprint with exact gate/door pada measurements and room placement.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btn-sync-vastu-stair" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            Apply Vastu Stair to Calculator
+          </button>
+          <button id="btn-copy-vastu" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            Copy Vastu Plan
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Controls: Plot Dimensions & Facing -->
+        <div class="lg:col-span-4 space-y-4 no-print">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="map" class="w-3.5 h-3.5 text-emerald-600"></i>
+              1. Plot Facing Direction (Road Side)
+            </h3>
+            <div class="grid grid-cols-2 gap-2" id="vastu-facing-buttons">
+              <button type="button" data-facing="N" class="vastu-facing-btn px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-center transition-all hover:bg-slate-50">North-Facing</button>
+              <button type="button" data-facing="E" class="vastu-facing-btn px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-center transition-all hover:bg-slate-50">East-Facing</button>
+              <button type="button" data-facing="W" class="vastu-facing-btn px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-center transition-all hover:bg-slate-50">West-Facing</button>
+              <button type="button" data-facing="S" class="vastu-facing-btn px-3 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-center transition-all hover:bg-slate-50">South-Facing</button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  2. Plot Dimensions
+                </h3>
+                <span id="vastu-plot-area" class="text-[11px] font-mono font-semibold text-emerald-700">2,400 sq.ft</span>
+              </div>
+
+              <!-- Quick Plot Presets -->
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-plot-w="30" data-plot-l="40" class="plot-preset-btn px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-md transition-colors">30×40 ft</button>
+                <button type="button" data-plot-w="40" data-plot-l="60" class="plot-preset-btn px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-md transition-colors">40×60 ft</button>
+                <button type="button" data-plot-w="50" data-plot-l="80" class="plot-preset-btn px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-md transition-colors">50×80 ft</button>
+                <button type="button" data-plot-w="65" data-plot-l="60" class="plot-preset-btn px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-md transition-colors">65×60 ft</button>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="inp-plot-ew" class="font-semibold text-slate-700">East–West Length</label>
+                  <span id="lbl-plot-ew" class="font-mono font-semibold text-emerald-700"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="rng-plot-ew" type="range" min="6096" max="30480" step="304.8" class="flex-1" />
+                  <input id="inp-plot-ew" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+                  <span class="unit-plot text-[11px] font-semibold text-slate-500 w-6">ft</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="inp-plot-ns" class="font-semibold text-slate-700">North–South Length</label>
+                  <span id="lbl-plot-ns" class="font-mono font-semibold text-emerald-700"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="rng-plot-ns" type="range" min="6096" max="30480" step="304.8" class="flex-1" />
+                  <input id="inp-plot-ns" type="number" step="any" class="w-24 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right" />
+                  <span class="unit-plot text-[11px] font-semibold text-slate-500 w-6">ft</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Main Gate (Compound Wall) & Main Door (House) Placement -->
+          <div class="bg-white rounded-xl border border-emerald-200 p-4 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                <i data-lucide="door-open" class="w-3.5 h-3.5"></i>
+                3. Place Main Gate &amp; Main Door
+              </h3>
+              <button id="btn-auto-gate-door" type="button" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 underline">Auto Best</button>
+            </div>
+
+            <!-- Compound Wall Main Gate Control -->
+            <div class="p-3 rounded-lg bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900">Compound Wall Main Gate</span>
+                <span id="vastu-gate-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold border"></span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" id="gate-side-buttons">
+                <button type="button" data-gate-side="N" class="gate-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">North</button>
+                <button type="button" data-gate-side="E" class="gate-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">East</button>
+                <button type="button" data-gate-side="W" class="gate-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">West</button>
+                <button type="button" data-gate-side="S" class="gate-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">South</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <label for="rng-gate-pada" class="font-semibold text-slate-700">Position along Compound Wall</label>
+                  <span id="lbl-gate-pada" class="font-mono font-bold text-emerald-800"></span>
+                </div>
+                <input id="rng-gate-pada" type="range" min="1" max="9" step="1" class="w-full" />
+              </div>
+              <div id="vastu-gate-zone" class="text-xs font-bold text-slate-900"></div>
+              <div id="vastu-gate-measure" class="text-[11px] font-mono text-emerald-800"></div>
+              <div id="vastu-gate-note" class="text-[11px] text-slate-600"></div>
+            </div>
+
+            <!-- House Main Entrance Door Control -->
+            <div class="p-3 rounded-lg bg-blue-50/60 border border-blue-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-900">House Main Entrance Door</span>
+                <span id="vastu-door-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold border"></span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" id="door-side-buttons">
+                <button type="button" data-door-side="N" class="door-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">North</button>
+                <button type="button" data-door-side="E" class="door-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">East</button>
+                <button type="button" data-door-side="W" class="door-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">West</button>
+                <button type="button" data-door-side="S" class="door-side-btn py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold">South</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <label for="inp-house-wall" class="font-semibold text-slate-700">House Main Wall Length</label>
+                  <span id="lbl-house-wall" class="font-mono font-bold text-blue-800"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="rng-house-wall" type="range" min="3048" max="24384" step="152.4" class="flex-1" />
+                  <input id="inp-house-wall" type="number" step="any" class="w-20 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md text-right bg-white" />
+                  <span class="unit-plot text-[11px] font-semibold text-slate-500 w-5">ft</span>
+                </div>
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  <button type="button" data-wall-ft="25" class="wall-preset-btn px-2 py-0.5 text-[10px] font-medium bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 rounded">25 ft</button>
+                  <button type="button" data-wall-ft="30" class="wall-preset-btn px-2 py-0.5 text-[10px] font-medium bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 rounded">30 ft</button>
+                  <button type="button" data-wall-ft="35" class="wall-preset-btn px-2 py-0.5 text-[10px] font-medium bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 rounded">35 ft</button>
+                  <button type="button" data-wall-ft="40" class="wall-preset-btn px-2 py-0.5 text-[10px] font-medium bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 rounded">40 ft</button>
+                  <button type="button" data-wall-ft="50" class="wall-preset-btn px-2 py-0.5 text-[10px] font-medium bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 rounded">50 ft</button>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <label for="rng-door-pada" class="font-semibold text-slate-700">Door Position on House Wall</label>
+                  <span id="lbl-door-pada" class="font-mono font-bold text-blue-800"></span>
+                </div>
+                <input id="rng-door-pada" type="range" min="1" max="9" step="1" class="w-full" />
+              </div>
+              <div id="vastu-door-zone" class="text-xs font-bold text-slate-900"></div>
+              <div id="vastu-door-measure" class="text-[11px] font-mono text-blue-800"></div>
+              <div id="vastu-door-note" class="text-[11px] text-slate-600"></div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-amber-50/80 border border-amber-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Setback &amp; Slope Guidance</div>
+              <div id="vastu-setback-note" class="text-[11px] text-slate-700 mt-1 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual Blueprint + Room Placement Grid -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- Interactive Vastu Plot Blueprint SVG -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <i data-lucide="grid" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Scaled Vastu Plot Blueprint (9-Zone Mandala)
+              </span>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Compound Gate</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span> House Main Door</span>
+              </div>
+            </div>
+            <div class="blueprint-grid p-3">
+              <div class="relative w-full h-96 flex items-center justify-center">
+                <svg id="svg-vastu-plot" class="w-full h-full" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Room-by-Room Vastu Recommendations -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Room-by-Room Vastu Position Guide
+              </h3>
+              <span id="vastu-ratio-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+            </div>
+            <div id="vastu-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAIRCASE DIRECTIONS & LAYOUTS GUIDE -->
+  <section id="layouts" class="bg-white border-t border-slate-200 py-14 scroll-mt-16 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Layout Library</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Choose the Right Staircase Direction</h2>
+        <p class="text-sm text-slate-600 mt-2">Compare footprints, turning ergonomics, and structural trade-offs. Click any card to load it directly into the calculator above.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-blue-300 hover:shadow-md transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-mono text-lg font-bold mb-3">↑</div>
+            <h3 class="text-base font-bold text-slate-900">Straight Flight</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Clean linear run without landings. Easiest to frame and form, ideal for exterior walls or narrow hallways with generous length.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-slate-500">
+              <li>• Long footprint, narrow width</li>
+              <li>• Easiest handrail &amp; shuttering</li>
+            </ul>
+          </div>
+          <button type="button" data-load-layout="straight" class="load-layout-card-btn mt-4 w-full py-2 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 text-xs font-semibold transition-colors">Load Straight Layout</button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-blue-300 hover:shadow-md transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-mono text-lg font-bold mb-3">↱</div>
+            <h3 class="text-base font-bold text-slate-900">L-Shaped (90° Turn)</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Turns left or right at a mid-landing. Fits neatly into room corners while adding a safety rest break and visual privacy between floors.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-slate-500">
+              <li>• Great for corner placement</li>
+              <li>• Clockwise / Anti-CW turns</li>
+            </ul>
+          </div>
+          <button type="button" data-load-layout="l-shape" class="load-layout-card-btn mt-4 w-full py-2 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 text-xs font-semibold transition-colors">Load L-Shaped Layout</button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-blue-300 hover:shadow-md transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-mono text-lg font-bold mb-3">↷</div>
+            <h3 class="text-base font-bold text-slate-900">U-Shaped Dog-Leg</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Reverses 180° across a wide mid-landing. The most space-efficient architectural layout for multi-story residential homes and duplexes.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-slate-500">
+              <li>• Compact rectangular stairwell</li>
+              <li>• Ideal for stacked floors</li>
+            </ul>
+          </div>
+          <button type="button" data-load-layout="u-shape" class="load-layout-card-btn mt-4 w-full py-2 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 text-xs font-semibold transition-colors">Load U-Shaped Layout</button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-blue-300 hover:shadow-md transition-all">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-mono text-lg font-bold mb-3">↻</div>
+            <h3 class="text-base font-bold text-slate-900">Spiral / Helical</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Winds continuously around a central column. Uses the smallest possible floor footprint—ideal for rooftop terraces, lofts, and secondary access.</p>
+            <ul class="mt-3 space-y-1 text-[11px] text-slate-500">
+              <li>• Minimal circular footprint</li>
+              <li>• Adjustable outer diameter</li>
+            </ul>
+          </div>
+          <button type="button" data-load-layout="spiral" class="load-layout-card-btn mt-4 w-full py-2 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-800 text-xs font-semibold transition-colors">Load Spiral Layout</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILDING CODES & VASTU REFERENCE -->
+  <section id="standards" class="bg-slate-50 border-t border-slate-200 py-14 scroll-mt-16 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Design Reference</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ergonomic Standards &amp; Directional Guidelines</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <i data-lucide="ruler" class="w-4 h-4 text-blue-600"></i>
+            Residential Building Code Benchmarks (NBC / IRC)
+          </h3>
+          <div class="space-y-3 text-xs">
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span class="text-slate-600">Comfortable Riser Height (R)</span>
+              <span class="font-mono font-semibold text-slate-900">6" – 7.25" (150 – 185 mm)</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span class="text-slate-600">Minimum Tread Depth / Going (T)</span>
+              <span class="font-mono font-semibold text-slate-900">10" – 11" (250 – 280 mm)</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span class="text-slate-600">Blondel Comfort Formula (2R + T)</span>
+              <span class="font-mono font-semibold text-emerald-700">23.6" – 25.6" (600 – 650 mm)</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-slate-100">
+              <span class="text-slate-600">Ideal Staircase Pitch Angle</span>
+              <span class="font-mono font-semibold text-emerald-700">30° – 37°</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-slate-600">Minimum Clear Headroom</span>
+              <span class="font-mono font-semibold text-slate-900">7' 0" (2100 mm)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <i data-lucide="compass" class="w-4 h-4 text-emerald-600"></i>
+            Vastu Shastra Direction Principles
+          </h3>
+          <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <strong class="text-emerald-900">Clockwise Ascent:</strong> When climbing up, L-shaped, U-shaped, and Spiral stairs are traditionally designed to turn <strong>Right (Clockwise)</strong>.
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+              <strong class="text-blue-900">Primary Compass Flow:</strong> Starting from <strong>East → West</strong> or <strong>North → South</strong> is widely preferred for residential staircases.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100/80 border border-slate-200">
+              <strong class="text-slate-900">Odd Riser Count:</strong> Keeping the total number of risers odd (such as 15, 17, 19, or 21) ensures you start and finish climbing on the same foot.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAVED DESIGNS / PROJECT MANAGER -->
+  <section id="projects" class="bg-white border-t border-slate-200 py-14 scroll-mt-16 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Project Workspace</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Saved Staircase Designs</h2>
+          <p class="text-sm text-slate-600 mt-1">Save multiple options to compare footprints, directions, and concrete volumes side by side.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="inp-project-name" type="text" placeholder="e.g. Ground-to-First L-Stair" class="px-3 py-2 text-xs border border-slate-300 rounded-lg w-52 focus:outline-none focus:border-blue-500" />
+          <button id="btn-save-named" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">Save Current</button>
+        </div>
+      </div>
+
+      <div id="saved-projects-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- FAQ ACCORDION -->
+  <section id="faq" class="bg-slate-50 border-t border-slate-200 py-14 scroll-mt-16 no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Help &amp; Engineering Notes</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Frequently Asked Questions</h2>
+      </div>
+      <div class="space-y-3" id="faq-list">
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+            <span class="text-sm font-semibold text-slate-900">How should I measure Floor-to-Floor Height?</span>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-400 shrink-0 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden px-5 pb-4 text-xs text-slate-600 leading-relaxed">
+            Measure vertically from the finished floor surface of the lower level to the finished floor surface of the upper level—this includes the clear ceiling height plus the upper concrete slab thickness and floor tiles.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+            <span class="text-sm font-semibold text-slate-900">Why does the number of treads equal Risers minus 1?</span>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-400 shrink-0 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden px-5 pb-4 text-xs text-slate-600 leading-relaxed">
+            The top riser steps directly onto the upper floor slab (or landing), so the upper floor itself serves as the final horizontal stepping surface.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+            <span class="text-sm font-semibold text-slate-900">How does the Compass Orientation work on the 2D Plan?</span>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-400 shrink-0 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden px-5 pb-4 text-xs text-slate-600 leading-relaxed">
+            North is always fixed at the top of the 2D blueprint. Selecting a starting ascent direction (such as East → West) rotates the staircase so the red UP arrow starts on the East side and climbs toward the West, then turns Left or Right at the landing.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+            <span class="text-sm font-semibold text-slate-900">Can I print or share this specification with my contractor?</span>
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-slate-400 shrink-0 transition-transform"></i>
+          </button>
+          <div class="faq-body hidden px-5 pb-4 text-xs text-slate-600 leading-relaxed">
+            Yes. Use the <strong>Print Sheet</strong> button to produce a clean contractor printout of the blueprint and dimensions, <strong>Copy Specs</strong> for WhatsApp/email, or <strong>Export CSV</strong> to download the step-by-step level schedule.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <span class="font-bold text-white">VastuStep</span>
+          <span class="mx-2 text-slate-600">•</span>
+          <span>Automatic Multi-Direction Stair Calculator</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#calculator" class="hover:text-white transition-colors">Calculator</a>
+        <a href="#layouts" class="hover:text-white transition-colors">Layouts</a>
+        <a href="#standards" class="hover:text-white transition-colors">Standards</a>
+        <a href="#projects" class="hover:text-white transition-colors">Saved</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // STATE (canonical internal units in millimeters)
+    // =========================================================================
+    const state = {
+      unit: 'ft',
+      layout: 'l-shape',
+      turnDir: 'right',
+      startCompass: 'W',
+      totalHeightMm: 3048,
+      stairWidthMm: 1067,
+      spiralDiaMm: 1829,
+      autoRisers: true,
+      preferOddRisers: true,
+      targetRiserMm: 170,
+      manualRisers: 17,
+      treadDepthMm: 254,
+      flight1Pct: 53,
+      gapWidthMm: 152,
+      slabThicknessMm: 150,
+      activeView: 'split',
+      tableOpen: false,
+      camYaw: -0.38,
+      camPitch: 0.58,
+      camZoom: 1.0,
+      // House Vastu Plot Planner state (mm)
+      plotFacing: 'W',
+      plotEwMm: 12192, // 40 ft
+      plotNsMm: 18288, // 60 ft
+      gateSide: 'W',
+      gatePada: 4,     // 1..9 clockwise along compound wall
+      doorSide: 'W',
+      doorPada: 4,     // 1..9 clockwise along house wall
+      houseWallMm: 10668 // 35 ft main wall length for door pada calculation
+    };
+
+    let savedProjects = [];
+    const STORAGE_KEY = 'vastustep_saved_designs_v1';
+
+    function loadSavedProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) savedProjects = JSON.parse(raw);
+      } catch (e) {
+        savedProjects = [];
+      }
+    }
+
+    function persistSavedProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProjects));
+      } catch (e) {}
+    }
+
+    const COMPASS_META = {
+      W: { label: 'East → West', short: 'West', dx: -1, dy: 0 },
+      S: { label: 'North → South', short: 'South', dx: 0, dy: 1 },
+      E: { label: 'West → East', short: 'East', dx: 1, dy: 0 },
+      N: { label: 'South → North', short: 'North', dx: 0, dy: -1 }
+    };
+
+    function rotateDir(dir, turn, times = 1) {
+      const order = ['N', 'E', 'S', 'W'];
+      let idx = order.indexOf(dir);
+      const step = turn === 'right' ? 1 : -1;
+      idx = (idx + step * times + 8) % 4;
+      return order[idx];
+    }
+
+    // =========================================================================
+    // UNIT FORMATTING HELPERS
+    // =========================================================================
+    const MM_PER_INCH = 25.4;
+    const MM_PER_FOOT = 304.8;
+
+    function fmtPrimary(mm) {
+      if (state.unit === 'mm') {
+        return mm >= 1000 ? `${(mm / 1000).toFixed(2)} m` : `${Math.round(mm)} mm`;
+      }
+      const totalIn = mm / MM_PER_INCH;
+      let ft = Math.floor(totalIn / 12);
+      let inch = Math.round((totalIn - ft * 12) * 4) / 4;
+      if (inch >= 12) { ft += 1; inch -= 12; }
+      const inStr = Number.isInteger(inch) ? `${inch}"` : `${inch.toFixed(1)}"`;
+      return `${ft}' ${inStr}`;
+    }
+
+    function fmtSmall(mm) {
+      if (state.unit === 'mm') return `${Math.round(mm)} mm`;
+      return `${(mm / MM_PER_INCH).toFixed(2)} in`;
+    }
+
+    function fmtArea(sqMm) {
+      if (state.unit === 'mm') return `${(sqMm / 1e6).toFixed(2)} m²`;
+      return `${(sqMm / (MM_PER_FOOT * MM_PER_FOOT)).toFixed(1)} sq.ft`;
+    }
+
+    function fmtVolume(cuMm) {
+      const m3 = cuMm / 1e9;
+      if (state.unit === 'mm') return `${m3.toFixed(2)} m³`;
+      const cuFt = m3 * 35.3147;
+      return `${cuFt.toFixed(1)} cu.ft (${m3.toFixed(2)} m³)`;
+    }
+
+    function fmtVolumeShort(cuMm) {
+      const m3 = cuMm / 1e9;
+      if (state.unit === 'mm') return `${m3.toFixed(2)} m³`;
+      return `${(m3 * 35.3147).toFixed(1)} cu.ft`;
+    }
+
+    function mmToInputPrimary(mm) {
+      return state.unit === 'mm' ? Math.round(mm) : Number((mm / MM_PER_FOOT).toFixed(2));
+    }
+
+    function inputPrimaryToMm(val) {
+      return state.unit === 'mm' ? val : val * MM_PER_FOOT;
+    }
+
+    function mmToInputSmall(mm) {
+      return state.unit === 'mm' ? Math.round(mm) : Number((mm / MM_PER_INCH).toFixed(2));
+    }
+
+    function inputSmallToMm(val) {
+      return state.unit === 'mm' ? val : val * MM_PER_INCH;
+    }
+
+    // =========================================================================
+    // CORE CALCULATION ENGINE
+    // =========================================================================
+    function computeStair() {
+      const H = Math.max(600, state.totalHeightMm);
+      const W = Math.max(600, state.stairWidthMm);
+      const T = Math.max(180, state.treadDepthMm);
+      const slab = Math.max(100, state.slabThicknessMm);
+
+      let numRisers;
+      if (state.autoRisers) {
+        let r = Math.max(2, Math.round(H / Math.max(120, state.targetRiserMm)));
+        if (state.preferOddRisers && r % 2 === 0) {
+          const rUp = r + 1;
+          const rDn = Math.max(3, r - 1);
+          const errUp = Math.abs(H / rUp - state.targetRiserMm);
+          const errDn = Math.abs(H / rDn - state.targetRiserMm);
+          r = errUp <= errDn ? rUp : rDn;
+        }
+        numRisers = r;
+      } else {
+        numRisers = Math.max(2, Math.round(state.manualRisers));
+      }
+
+      const actualRiserMm = H / numRisers;
+      const numTreads = Math.max(1, numRisers - 1);
+      const blondelMm = 2 * actualRiserMm + T;
+      const angleDeg = Math.atan2(actualRiserMm, T) * (180 / Math.PI);
+
+      let f1Risers = numRisers;
+      let f2Risers = 0;
+      let f1Treads = numTreads;
+      let f2Treads = 0;
+      let landingDepthMm = W;
+      let landingElevMm = 0;
+      let footprintLenMm = 0;
+      let footprintWidMm = W;
+      let stringer1Mm = 0;
+      let stringer2Mm = 0;
+      let spiralStepAngleDeg = 0;
+      let spiralTotalDeg = 0;
+      let dir2 = state.startCompass;
+
+      if (state.layout === 'straight') {
+        const run1 = numTreads * T;
+        footprintLenMm = run1;
+        footprintWidMm = W;
+        stringer1Mm = Math.hypot(H, run1);
+      } else if (state.layout === 'l-shape') {
+        f1Risers = Math.min(numRisers - 2, Math.max(2, Math.round(numRisers * (state.flight1Pct / 100))));
+        f2Risers = numRisers - f1Risers;
+        f1Treads = Math.max(1, f1Risers - 1);
+        f2Treads = Math.max(1, f2Risers - 1);
+        const run1 = f1Treads * T;
+        const run2 = f2Treads * T;
+        landingElevMm = f1Risers * actualRiserMm;
+        footprintLenMm = run1 + landingDepthMm;
+        footprintWidMm = W + run2;
+        stringer1Mm = Math.hypot(landingElevMm, run1);
+        stringer2Mm = Math.hypot(H - landingElevMm, run2);
+        dir2 = rotateDir(state.startCompass, state.turnDir, 1);
+      } else if (state.layout === 'u-shape') {
+        f1Risers = Math.min(numRisers - 2, Math.max(2, Math.round(numRisers * (state.flight1Pct / 100))));
+        f2Risers = numRisers - f1Risers;
+        f1Treads = Math.max(1, f1Risers - 1);
+        f2Treads = Math.max(1, f2Risers - 1);
+        const run1 = f1Treads * T;
+        const run2 = f2Treads * T;
+        landingElevMm = f1Risers * actualRiserMm;
+        footprintLenMm = Math.max(run1, run2) + landingDepthMm;
+        footprintWidMm = 2 * W + state.gapWidthMm;
+        stringer1Mm = Math.hypot(landingElevMm, run1);
+        stringer2Mm = Math.hypot(H - landingElevMm, run2);
+        dir2 = rotateDir(state.startCompass, state.turnDir, 2);
+      } else if (state.layout === 'spiral') {
+        const outerR = state.spiralDiaMm / 2;
+        const walkR = outerR * 0.7;
+        spiralStepAngleDeg = Math.min(45, Math.max(18, Math.round((T / walkR) * (180 / Math.PI))));
+        spiralTotalDeg = numTreads * spiralStepAngleDeg;
+        footprintLenMm = state.spiralDiaMm;
+        footprintWidMm = state.spiralDiaMm;
+        const arcRun = (spiralTotalDeg * Math.PI / 180) * walkR;
+        stringer1Mm = Math.hypot(H, arcRun);
+      }
+
+      const requiredClearMm = 2100 + slab;
+      const stepsBeforeSlab = Math.ceil((H - requiredClearMm) / actualRiserMm);
+      const minOpeningMm = Math.max(0, (numTreads - Math.max(0, stepsBeforeSlab)) * T);
+
+      let concreteCuMm = 0;
+      if (state.layout === 'spiral') {
+        const outerR = state.spiralDiaMm / 2;
+        const poleR = 100;
+        const stepVol = numTreads * (0.5 * (outerR * outerR - poleR * poleR) * (spiralStepAngleDeg * Math.PI / 180) * 120);
+        const poleVol = Math.PI * poleR * poleR * H;
+        concreteCuMm = stepVol + poleVol;
+      } else {
+        const stepsVol = numTreads * (0.5 * actualRiserMm * T * W);
+        const waistVol = (stringer1Mm + stringer2Mm) * W * slab;
+        let landingVol = 0;
+        if (state.layout === 'l-shape') {
+          landingVol = landingDepthMm * W * slab;
+        } else if (state.layout === 'u-shape') {
+          landingVol = landingDepthMm * footprintWidMm * slab;
+        }
+        concreteCuMm = stepsVol + waistVol + landingVol;
+      }
+
+      const isClockwise = state.layout === 'straight' ? true : state.turnDir === 'right';
+      const isFavorableDir = state.startCompass === 'W' || state.startCompass === 'S';
+      const isOdd = numRisers % 2 === 1;
+      let vastuStatus = 'good';
+      let vastuLabel = 'Vastu Favorable';
+      if (state.layout !== 'straight' && !isClockwise) {
+        vastuStatus = 'warn';
+        vastuLabel = 'Anti-Clockwise Turn';
+      } else if (!isFavorableDir) {
+        vastuStatus = 'neutral';
+        vastuLabel = isOdd ? 'Clockwise • Odd Risers' : 'Clockwise Ascent';
+      } else if (!isOdd) {
+        vastuStatus = 'neutral';
+        vastuLabel = 'Favorable Dir • Even Risers';
+      }
+
+      return {
+        H, W, T, slab,
+        numRisers, actualRiserMm, numTreads, blondelMm, angleDeg,
+        f1Risers, f2Risers, f1Treads, f2Treads,
+        landingDepthMm, landingElevMm,
+        footprintLenMm, footprintWidMm,
+        footprintAreaSqMm: state.layout === 'spiral'
+          ? Math.PI * Math.pow(state.spiralDiaMm / 2, 2)
+          : footprintLenMm * footprintWidMm,
+        stringer1Mm, stringer2Mm,
+        spiralStepAngleDeg, spiralTotalDeg,
+        dir2, minOpeningMm, concreteCuMm,
+        vastuStatus, vastuLabel
+      };
+    }
+
+    // =========================================================================
+    // 2D TOP-DOWN PLAN (SVG) WITH COMPASS ORIENTATION
+    // =========================================================================
+    function renderPlanSVG(calc) {
+      const svg = document.getElementById('svg-plan');
+      const W_SVG = 500, H_SVG = 380;
+      const angleMap = { E: 0, S: 90, W: 180, N: 270 };
+      const rotDeg = angleMap[state.startCompass];
+      const rad = (rotDeg * Math.PI) / 180;
+      const cosR = Math.cos(rad), sinR = Math.sin(rad);
+      const turnSign = state.turnDir === 'right' ? 1 : -1;
+
+      const rects = [];
+      const arrowPts = [];
+
+      if (state.layout === 'straight') {
+        const run = calc.numTreads * calc.T;
+        for (let i = 0; i < calc.numTreads; i++) {
+          rects.push({
+            x: i * calc.T, y: -calc.W / 2, w: calc.T, h: calc.W,
+            fill: i % 2 === 0 ? '#eff6ff' : '#dbeafe', stroke: '#3b82f6', num: i + 1
+          });
+        }
+        arrowPts.push([calc.T * 0.4, 0], [run - calc.T * 0.3, 0]);
+      } else if (state.layout === 'l-shape') {
+        const run1 = calc.f1Treads * calc.T;
+        const run2 = calc.f2Treads * calc.T;
+        for (let i = 0; i < calc.f1Treads; i++) {
+          rects.push({
+            x: i * calc.T, y: -calc.W / 2, w: calc.T, h: calc.W,
+            fill: i % 2 === 0 ? '#eff6ff' : '#dbeafe', stroke: '#3b82f6', num: i + 1
+          });
+        }
+        rects.push({
+          x: run1, y: -calc.W / 2, w: calc.landingDepthMm, h: calc.W,
+          fill: '#e0e7ff', stroke: '#4f46e5', label: 'LANDING'
+        });
+        for (let j = 0; j < calc.f2Treads; j++) {
+          const yStart = turnSign > 0 ? calc.W / 2 + j * calc.T : -calc.W / 2 - (j + 1) * calc.T;
+          rects.push({
+            x: run1, y: yStart, w: calc.W, h: calc.T,
+            fill: j % 2 === 0 ? '#f0fdf4' : '#dcfce7', stroke: '#16a34a', num: calc.f1Risers + j + 1
+          });
+        }
+        arrowPts.push(
+          [calc.T * 0.4, 0],
+          [run1 + calc.landingDepthMm / 2, 0],
+          [run1 + calc.landingDepthMm / 2, turnSign * (calc.W / 2 + run2 - calc.T * 0.3)]
+        );
+      } else if (state.layout === 'u-shape') {
+        const run1 = calc.f1Treads * calc.T;
+        const run2 = calc.f2Treads * calc.T;
+        const maxRun = Math.max(run1, run2);
+        const gap = state.gapWidthMm;
+        const f1StartX = maxRun - run1;
+        for (let i = 0; i < calc.f1Treads; i++) {
+          rects.push({
+            x: f1StartX + i * calc.T, y: -calc.W / 2, w: calc.T, h: calc.W,
+            fill: i % 2 === 0 ? '#eff6ff' : '#dbeafe', stroke: '#3b82f6', num: i + 1
+          });
+        }
+        const landY = turnSign > 0 ? -calc.W / 2 : -(calc.W / 2 + gap + calc.W);
+        rects.push({
+          x: maxRun, y: landY, w: calc.landingDepthMm, h: 2 * calc.W + gap,
+          fill: '#e0e7ff', stroke: '#4f46e5', label: 'LANDING'
+        });
+        const f2Y = turnSign > 0 ? (calc.W / 2 + gap) : -(calc.W / 2 + gap + calc.W);
+        for (let j = 0; j < calc.f2Treads; j++) {
+          rects.push({
+            x: maxRun - (j + 1) * calc.T, y: f2Y, w: calc.T, h: calc.W,
+            fill: j % 2 === 0 ? '#f0fdf4' : '#dcfce7', stroke: '#16a34a', num: calc.f1Risers + j + 1
+          });
+        }
+        const f2CenterY = f2Y + calc.W / 2;
+        arrowPts.push(
+          [f1StartX + calc.T * 0.4, 0],
+          [maxRun + calc.landingDepthMm / 2, 0],
+          [maxRun + calc.landingDepthMm / 2, f2CenterY],
+          [maxRun - run2 + calc.T * 0.3, f2CenterY]
+        );
+      }
+
+      function rotPt(x, y) {
+        return [x * cosR - y * sinR, x * sinR + y * cosR];
+      }
+
+      let content = `
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#dc2626" />
+          </marker>
+        </defs>
+      `;
+
+      if (state.layout === 'spiral') {
+        const cx = 230, cy = 195;
+        const maxR = 130;
+        const poleR = Math.max(14, maxR * (100 / (state.spiralDiaMm / 2)));
+        const startAng = rad;
+        const dirSign = state.turnDir === 'right' ? 1 : -1;
+        const stepRad = (calc.spiralStepAngleDeg * Math.PI) / 180;
+
+        content += `<circle cx="${cx}" cy="${cy}" r="${maxR}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`;
+
+        const visibleTreads = Math.min(calc.numTreads, Math.floor(360 / calc.spiralStepAngleDeg) + 1);
+        for (let i = 0; i < visibleTreads; i++) {
+          const a1 = startAng + dirSign * i * stepRad;
+          const a2 = startAng + dirSign * (i + 1) * stepRad;
+          const x1 = cx + poleR * Math.cos(a1), y1 = cy + poleR * Math.sin(a1);
+          const x2 = cx + maxR * Math.cos(a1), y2 = cy + maxR * Math.sin(a1);
+          const x3 = cx + maxR * Math.cos(a2), y3 = cy + maxR * Math.sin(a2);
+          const x4 = cx + poleR * Math.cos(a2), y4 = cy + poleR * Math.sin(a2);
+          const sweep = dirSign > 0 ? 1 : 0;
+          const fill = i % 2 === 0 ? '#eff6ff' : '#dbeafe';
+          const path = `M ${x1} ${y1} L ${x2} ${y2} A ${maxR} ${maxR} 0 0 ${sweep} ${x3} ${y3} L ${x4} ${y4} A ${poleR} ${poleR} 0 0 ${1 - sweep} ${x1} ${y1} Z`;
+          content += `<path d="${path}" fill="${fill}" stroke="#3b82f6" stroke-width="1" />`;
+          const am = (a1 + a2) / 2;
+          const tx = cx + (maxR * 0.78) * Math.cos(am);
+          const ty = cy + (maxR * 0.78) * Math.sin(am);
+          content += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="9" font-family="monospace" fill="#1e3a8a">${i + 1}</text>`;
+        }
+        content += `<circle cx="${cx}" cy="${cy}" r="${poleR}" fill="#334155" stroke="#0f172a" stroke-width="1.5" />`;
+
+        const arcR = maxR * 0.52;
+        const aStart = startAng + dirSign * 0.15;
+        const aEnd = startAng + dirSign * Math.min(Math.PI * 1.4, visibleTreads * stepRad * 0.75);
+        const ax1 = cx + arcR * Math.cos(aStart), ay1 = cy + arcR * Math.sin(aStart);
+        const ax2 = cx + arcR * Math.cos(aEnd), ay2 = cy + arcR * Math.sin(aEnd);
+        const largeArc = Math.abs(aEnd - aStart) > Math.PI ? 1 : 0;
+        const sweep = dirSign > 0 ? 1 : 0;
+        content += `<path d="M ${ax1} ${ay1} A ${arcR} ${arcR} 0 ${largeArc} ${sweep} ${ax2} ${ay2}" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowhead)" />`;
+        content += `<text x="${cx}" y="${cy + maxR + 24}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Diameter: ${fmtPrimary(state.spiralDiaMm)} (${calc.spiralTotalDeg}° total)</text>`;
+      } else {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        rects.forEach(r => {
+          const corners = [
+            rotPt(r.x, r.y), rotPt(r.x + r.w, r.y),
+            rotPt(r.x + r.w, r.y + r.h), rotPt(r.x, r.y + r.h)
+          ];
+          corners.forEach(([px, py]) => {
+            if (px < minX) minX = px; if (px > maxX) maxX = px;
+            if (py < minY) minY = py; if (py > maxY) maxY = py;
+          });
+        });
+
+        const bw = Math.max(1, maxX - minX);
+        const bh = Math.max(1, maxY - minY);
+        const padLeft = 50, padRight = 95, padTop = 45, padBottom = 55;
+        const availW = W_SVG - padLeft - padRight;
+        const availH = H_SVG - padTop - padBottom;
+        const scale = Math.min(availW / bw, availH / bh);
+
+        const offX = padLeft + (availW - bw * scale) / 2 - minX * scale;
+        const offY = padTop + (availH - bh * scale) / 2 - minY * scale;
+
+        function toScreen(lx, ly) {
+          const [rx, ry] = rotPt(lx, ly);
+          return [rx * scale + offX, ry * scale + offY];
+        }
+
+        const landingBadges = [];
+        rects.forEach(r => {
+          const p1 = toScreen(r.x, r.y);
+          const p2 = toScreen(r.x + r.w, r.y);
+          const p3 = toScreen(r.x + r.w, r.y + r.h);
+          const p4 = toScreen(r.x, r.y + r.h);
+          const pts = `${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]} ${p4[0]},${p4[1]}`;
+          content += `<polygon points="${pts}" fill="${r.fill}" stroke="${r.stroke}" stroke-width="1.1" />`;
+
+          const cx = (p1[0] + p3[0]) / 2;
+          const cy = (p1[1] + p3[1]) / 2;
+          if (r.label) {
+            landingBadges.push({ cx, cy, label: r.label });
+          } else if (r.num && (r.num === 1 || r.num === calc.f1Treads || r.num === calc.numTreads || r.num % 3 === 0)) {
+            content += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="monospace" fill="#1e3a8a">${r.num}</text>`;
+          }
+        });
+
+        if (arrowPts.length >= 2) {
+          const screenPts = arrowPts.map(([x, y]) => toScreen(x, y));
+          const d = screenPts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+          content += `<path d="${d}" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)" />`;
+          content += `<circle cx="${screenPts[0][0]}" cy="${screenPts[0][1]}" r="4" fill="#dc2626" />`;
+          content += `<text x="${screenPts[0][0]}" y="${screenPts[0][1] - 9}" text-anchor="middle" font-size="9" font-weight="800" fill="#dc2626">UP</text>`;
+        }
+
+        // Draw crisp pill behind LANDING label so red path doesn't obscure text
+        landingBadges.forEach(b => {
+          content += `<rect x="${b.cx - 26}" y="${b.cy - 8}" width="52" height="16" rx="4" fill="rgba(255,255,255,0.9)" stroke="#c7d2fe" stroke-width="0.8" />`;
+          content += `<text x="${b.cx}" y="${b.cy}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="700" fill="#3730a3">${b.label}</text>`;
+        });
+
+        const boxMinX = minX * scale + offX;
+        const boxMaxX = maxX * scale + offX;
+        const boxMinY = minY * scale + offY;
+        const boxMaxY = maxY * scale + offY;
+
+        const dimY = boxMaxY + 20;
+        content += `<line x1="${boxMinX}" y1="${dimY}" x2="${boxMaxX}" y2="${dimY}" stroke="#475569" stroke-width="1" />`;
+        content += `<line x1="${boxMinX}" y1="${dimY - 4}" x2="${boxMinX}" y2="${dimY + 4}" stroke="#475569" stroke-width="1" />`;
+        content += `<line x1="${boxMaxX}" y1="${dimY - 4}" x2="${boxMaxX}" y2="${dimY + 4}" stroke="#475569" stroke-width="1" />`;
+        content += `<text x="${(boxMinX + boxMaxX) / 2}" y="${dimY + 14}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="monospace" fill="#0f172a">${fmtPrimary(bw)}</text>`;
+
+        const dimX = boxMinX - 18;
+        content += `<line x1="${dimX}" y1="${boxMinY}" x2="${dimX}" y2="${boxMaxY}" stroke="#475569" stroke-width="1" />`;
+        content += `<line x1="${dimX - 4}" y1="${boxMinY}" x2="${dimX + 4}" y2="${boxMinY}" stroke="#475569" stroke-width="1" />`;
+        content += `<line x1="${dimX - 4}" y1="${boxMaxY}" x2="${dimX + 4}" y2="${boxMaxY}" stroke="#475569" stroke-width="1" />`;
+        content += `<text x="${dimX - 8}" y="${(boxMinY + boxMaxY) / 2}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="monospace" fill="#0f172a" transform="rotate(-90 ${dimX - 8} ${(boxMinY + boxMaxY) / 2})">${fmtPrimary(bh)}</text>`;
+      }
+
+      const crX = 445, crY = 58, crR = 26;
+      content += `
+        <g transform="translate(${crX}, ${crY})">
+          <circle cx="0" cy="0" r="${crR}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+          <polygon points="0,-20 4,-5 0,-8 -4,-5" fill="#dc2626" />
+          <polygon points="0,20 4,5 0,8 -4,5" fill="#94a3b8" />
+          <polygon points="20,0 5,4 8,0 5,-4" fill="#94a3b8" />
+          <polygon points="-20,0 -5,4 -8,0 -5,-4" fill="#94a3b8" />
+          <text x="0" y="-30" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">N</text>
+          <text x="0" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">S</text>
+          <text x="34" y="3.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">E</text>
+          <text x="-34" y="3.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">W</text>
+        </g>
+      `;
+
+      svg.innerHTML = content;
+    }
+
+    // =========================================================================
+    // 2D SIDE ELEVATION (SVG)
+    // =========================================================================
+    function renderElevationSVG(calc) {
+      const svg = document.getElementById('svg-elevation');
+      const W_SVG = 640, H_SVG = 340;
+
+      const risers = state.layout === 'straight' || state.layout === 'spiral' ? calc.numRisers : calc.f1Risers;
+      const treads = state.layout === 'straight' || state.layout === 'spiral' ? calc.numTreads : calc.f1Treads;
+      const totalRise = risers * calc.actualRiserMm;
+      const totalRun = treads * calc.T + (state.layout === 'l-shape' || state.layout === 'u-shape' ? calc.landingDepthMm : 0);
+
+      const padL = 75, padR = 75, padT = 45, padB = 55;
+      const availW = W_SVG - padL - padR;
+      const availH = H_SVG - padT - padB;
+      const scale = Math.min(availW / Math.max(1, totalRun), availH / Math.max(1, totalRise));
+
+      const baseX = padL + (availW - totalRun * scale) / 2;
+      const baseY = H_SVG - padB;
+
+      let pts = [[baseX, baseY]];
+      let curX = baseX, curY = baseY;
+      for (let i = 0; i < risers; i++) {
+        curY -= calc.actualRiserMm * scale;
+        pts.push([curX, curY]);
+        if (i < treads) {
+          curX += calc.T * scale;
+          pts.push([curX, curY]);
+        }
+      }
+      if (state.layout === 'l-shape' || state.layout === 'u-shape') {
+        curX += calc.landingDepthMm * scale;
+        pts.push([curX, curY]);
+      }
+
+      const waistPx = Math.max(10, calc.slab * scale);
+      const topX = curX, topY = curY;
+
+      const polyPts = [
+        ...pts,
+        [topX, topY + waistPx],
+        [baseX + waistPx * 0.7, baseY],
+        [baseX, baseY]
+      ].map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+      const content = `
+        <line x1="25" y1="${baseY}" x2="${W_SVG - 25}" y2="${baseY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3" />
+        <line x1="${topX - 20}" y1="${topY}" x2="${W_SVG - 25}" y2="${topY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3" />
+        <polygon points="${polyPts}" fill="#dbeafe" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" />
+        <line x1="${baseX}" y1="${baseY}" x2="${baseX + treads * calc.T * scale}" y2="${topY}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" />
+        <text x="${baseX + 36}" y="${baseY - 12}" font-size="11" font-weight="700" fill="#dc2626">${calc.angleDeg.toFixed(1)}°</text>
+        <line x1="${topX + 26}" y1="${baseY}" x2="${topX + 26}" y2="${topY}" stroke="#334155" stroke-width="1.2" />
+        <line x1="${topX + 21}" y1="${baseY}" x2="${topX + 31}" y2="${baseY}" stroke="#334155" stroke-width="1.2" />
+        <line x1="${topX + 21}" y1="${topY}" x2="${topX + 31}" y2="${topY}" stroke="#334155" stroke-width="1.2" />
+        <text x="${topX + 34}" y="${(baseY + topY) / 2}" font-size="11" font-weight="700" font-family="monospace" fill="#0f172a">${fmtPrimary(totalRise)}</text>
+        <text x="${topX + 34}" y="${(baseY + topY) / 2 + 14}" font-size="9.5" fill="#64748b">${state.layout === 'l-shape' || state.layout === 'u-shape' ? 'Flight 1 Rise' : 'Total Rise'}</text>
+        <line x1="${baseX}" y1="${baseY + 22}" x2="${topX}" y2="${baseY + 22}" stroke="#334155" stroke-width="1.2" />
+        <line x1="${baseX}" y1="${baseY + 17}" x2="${baseX}" y2="${baseY + 27}" stroke="#334155" stroke-width="1.2" />
+        <line x1="${topX}" y1="${baseY + 17}" x2="${topX}" y2="${baseY + 27}" stroke="#334155" stroke-width="1.2" />
+        <text x="${(baseX + topX) / 2}" y="${baseY + 38}" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="#0f172a">${fmtPrimary(totalRun)} (${risers} Risers @ ${fmtSmall(calc.actualRiserMm)})</text>
+      `;
+
+      svg.innerHTML = content;
+      document.getElementById('elev-stringer-note').textContent =
+        `Stringer Length: ${fmtPrimary(calc.stringer1Mm)}${calc.stringer2Mm > 0 ? ' + ' + fmtPrimary(calc.stringer2Mm) : ''}`;
+    }
+
+    // =========================================================================
+    // INTERACTIVE 3D ORBIT PREVIEW (HTML5 Canvas)
+    // =========================================================================
+    function render3DCanvas(calc) {
+      const canvas = document.getElementById('canvas-3d');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cw = rect.width;
+      const ch = rect.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const angleMap = { E: 0, S: 90, W: 180, N: 270 };
+      const compassRad = (angleMap[state.startCompass] * Math.PI) / 180;
+      const turnSign = state.turnDir === 'right' ? 1 : -1;
+
+      const boxes = [];
+      const R = calc.actualRiserMm;
+      const T = calc.T;
+      const W = calc.W;
+
+      if (state.layout === 'straight') {
+        for (let i = 0; i < calc.numTreads; i++) {
+          boxes.push({ x: i * T, y: -W / 2, z: i * R, dx: T, dy: W, dz: R, top: '#60a5fa', side1: '#2563eb', side2: '#1d4ed8' });
+        }
+      } else if (state.layout === 'l-shape') {
+        const run1 = calc.f1Treads * T;
+        for (let i = 0; i < calc.f1Treads; i++) {
+          boxes.push({ x: i * T, y: -W / 2, z: i * R, dx: T, dy: W, dz: R, top: '#60a5fa', side1: '#2563eb', side2: '#1d4ed8' });
+        }
+        boxes.push({ x: run1, y: -W / 2, z: (calc.f1Risers - 1) * R, dx: calc.landingDepthMm, dy: W, dz: R, top: '#818cf8', side1: '#4f46e5', side2: '#4338ca' });
+        for (let j = 0; j < calc.f2Treads; j++) {
+          const yStart = turnSign > 0 ? W / 2 + j * T : -W / 2 - (j + 1) * T;
+          boxes.push({ x: run1, y: yStart, z: (calc.f1Risers + j) * R, dx: W, dy: T, dz: R, top: '#4ade80', side1: '#16a34a', side2: '#15803d' });
+        }
+      } else if (state.layout === 'u-shape') {
+        const run1 = calc.f1Treads * T;
+        const run2 = calc.f2Treads * T;
+        const maxRun = Math.max(run1, run2);
+        const gap = state.gapWidthMm;
+        const f1StartX = maxRun - run1;
+        for (let i = 0; i < calc.f1Treads; i++) {
+          boxes.push({ x: f1StartX + i * T, y: -W / 2, z: i * R, dx: T, dy: W, dz: R, top: '#60a5fa', side1: '#2563eb', side2: '#1d4ed8' });
+        }
+        const landY = turnSign > 0 ? -W / 2 : -(W / 2 + gap + W);
+        boxes.push({ x: maxRun, y: landY, z: (calc.f1Risers - 1) * R, dx: calc.landingDepthMm, dy: 2 * W + gap, dz: R, top: '#818cf8', side1: '#4f46e5', side2: '#4338ca' });
+        const f2Y = turnSign > 0 ? (W / 2 + gap) : -(W / 2 + gap + W);
+        for (let j = 0; j < calc.f2Treads; j++) {
+          boxes.push({ x: maxRun - (j + 1) * T, y: f2Y, z: (calc.f1Risers + j) * R, dx: T, dy: W, dz: R, top: '#4ade80', side1: '#16a34a', side2: '#15803d' });
+        }
+      }
+
+      const faces = [];
+      let allPts = [];
+
+      function rotCompass(x, y, z) {
+        const c = Math.cos(compassRad), s = Math.sin(compassRad);
+        const rx = x * c - y * s;
+        const ry = x * s + y * c;
+        // Convert 2D plan (+X East, +Y South) to right-handed 3D ENU (+X East, +Y North, +Z Up)
+        return [rx, -ry, z];
+      }
+
+      if (state.layout === 'spiral') {
+        const outerR = state.spiralDiaMm / 2;
+        const poleR = 100;
+        const stepRad = (calc.spiralStepAngleDeg * Math.PI) / 180;
+        const dirSign = state.turnDir === 'right' ? 1 : -1;
+
+        const segs = 8;
+        for (let k = 0; k < segs; k++) {
+          const a1 = (k / segs) * Math.PI * 2;
+          const a2 = ((k + 1) / segs) * Math.PI * 2;
+          const p1 = [poleR * Math.cos(a1), poleR * Math.sin(a1), 0];
+          const p2 = [poleR * Math.cos(a2), poleR * Math.sin(a2), 0];
+          const p3 = [poleR * Math.cos(a2), poleR * Math.sin(a2), calc.H];
+          const p4 = [poleR * Math.cos(a1), poleR * Math.sin(a1), calc.H];
+          faces.push({ pts: [p1, p2, p3, p4], color: '#475569', stroke: '#1e293b' });
+          allPts.push(p1, p3);
+        }
+
+        for (let i = 0; i < calc.numTreads; i++) {
+          const a1 = compassRad + dirSign * i * stepRad;
+          const a2 = compassRad + dirSign * (i + 1) * stepRad;
+          const z1 = i * R;
+          const z2 = z1 + Math.min(R * 0.55, 90);
+          const v1 = [poleR * Math.cos(a1), -poleR * Math.sin(a1), z2];
+          const v2 = [outerR * Math.cos(a1), -outerR * Math.sin(a1), z2];
+          const v3 = [outerR * Math.cos(a2), -outerR * Math.sin(a2), z2];
+          const v4 = [poleR * Math.cos(a2), -poleR * Math.sin(a2), z2];
+          const b2 = [outerR * Math.cos(a1), -outerR * Math.sin(a1), z1];
+          const b3 = [outerR * Math.cos(a2), -outerR * Math.sin(a2), z1];
+          faces.push({ pts: [v1, v2, v3, v4], color: i % 2 === 0 ? '#60a5fa' : '#3b82f6', stroke: '#1e3a8a' });
+          faces.push({ pts: [b2, b3, v3, v2], color: '#1d4ed8', stroke: '#1e3a8a' });
+          allPts.push(v1, v2, v3, b2);
+        }
+      } else {
+        boxes.forEach(b => {
+          const p = [
+            rotCompass(b.x, b.y, b.z),
+            rotCompass(b.x + b.dx, b.y, b.z),
+            rotCompass(b.x + b.dx, b.y + b.dy, b.z),
+            rotCompass(b.x, b.y + b.dy, b.z),
+            rotCompass(b.x, b.y, b.z + b.dz),
+            rotCompass(b.x + b.dx, b.y, b.z + b.dz),
+            rotCompass(b.x + b.dx, b.y + b.dy, b.z + b.dz),
+            rotCompass(b.x, b.y + b.dy, b.z + b.dz)
+          ];
+          allPts.push(...p);
+          faces.push({ pts: [p[4], p[5], p[6], p[7]], color: b.top, stroke: '#0f172a' });
+          faces.push({ pts: [p[0], p[1], p[5], p[4]], color: b.side1, stroke: '#0f172a' });
+          faces.push({ pts: [p[2], p[3], p[7], p[6]], color: b.side1, stroke: '#0f172a' });
+          faces.push({ pts: [p[1], p[2], p[6], p[5]], color: b.side2, stroke: '#0f172a' });
+          faces.push({ pts: [p[3], p[0], p[4], p[7]], color: b.side2, stroke: '#0f172a' });
+        });
+      }
+
+      if (allPts.length === 0) return;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      allPts.forEach(([x, y, z]) => {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      });
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const cz = (minZ + maxZ) / 2;
+      const span = Math.max(1000, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ));
+
+      const scale = (Math.min(cw, ch) * 0.72 / span) * state.camZoom;
+      const cosY = Math.cos(state.camYaw), sinY = Math.sin(state.camYaw);
+      const cosP = Math.cos(state.camPitch), sinP = Math.sin(state.camPitch);
+
+      function project(pt) {
+        const x = pt[0] - cx, y = pt[1] - cy, z = pt[2] - cz;
+        const x1 = x * cosY - y * sinY;
+        const y1 = x * sinY + y * cosY;
+        const y2 = y1 * cosP - z * sinP;
+        const z2 = y1 * sinP + z * cosP;
+        return [cw / 2 + x1 * scale, ch / 2 - z2 * scale, y2];
+      }
+
+      const gridHalf = Math.max(maxX - minX, maxY - minY) * 0.65;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let g = -2; g <= 2; g++) {
+        const off = (g / 2) * gridHalf;
+        const a = project([cx - gridHalf, cy + off, 0]);
+        const b = project([cx + gridHalf, cy + off, 0]);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        const c = project([cx + off, cy - gridHalf, 0]);
+        const d = project([cx + off, cy + gridHalf, 0]);
+        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+      }
+
+      // North arrow on ground plane pointing toward +Y (North)
+      const nTail = project([cx, cy + gridHalf * 0.72, 0]);
+      const nTip = project([cx, cy + gridHalf * 1.02, 0]);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(nTail[0], nTail[1]);
+      ctx.lineTo(nTip[0], nTip[1]);
+      ctx.stroke();
+
+      const dirMarkers = [
+        { lbl: 'N', pt: [cx, cy + gridHalf * 1.16, 0], color: '#f87171' },
+        { lbl: 'S', pt: [cx, cy - gridHalf * 1.16, 0], color: '#94a3b8' },
+        { lbl: 'E', pt: [cx + gridHalf * 1.16, cy, 0], color: '#94a3b8' },
+        { lbl: 'W', pt: [cx - gridHalf * 1.16, cy, 0], color: '#94a3b8' }
+      ];
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      dirMarkers.forEach(m => {
+        const p = project(m.pt);
+        ctx.fillStyle = m.color;
+        ctx.fillText(m.lbl, p[0], p[1]);
+      });
+
+      const projectedFaces = faces.map(f => {
+        const proj = f.pts.map(project);
+        const depth = proj.reduce((acc, p) => acc + p[2], 0) / proj.length;
+        return { proj, depth, color: f.color, stroke: f.stroke };
+      });
+      // Back-to-front Painter's algorithm (largest depth first, closest last)
+      projectedFaces.sort((a, b) => b.depth - a.depth);
+
+      projectedFaces.forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(f.proj[0][0], f.proj[0][1]);
+        for (let i = 1; i < f.proj.length; i++) ctx.lineTo(f.proj[i][0], f.proj[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.strokeStyle = f.stroke;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      });
+    }
+
+    // =========================================================================
+    // SAVED PROJECTS RENDERING
+    // =========================================================================
+    function renderSavedProjects() {
+      const wrap = document.getElementById('saved-projects-list');
+      document.getElementById('nav-saved-count').textContent = savedProjects.length;
+
+      if (savedProjects.length === 0) {
+        wrap.innerHTML = `
+          <div class="md:col-span-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700">No saved staircase designs yet</p>
+            <p class="text-xs text-slate-500 mt-1">Configure your staircase above and click <strong>Save Design</strong> to store and compare options here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = savedProjects.map(p => `
+        <div class="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900 truncate">${p.name}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">${p.layoutLabel}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${p.dirSummary}</p>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] font-mono bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+              <div><span class="text-slate-400 font-sans block text-[10px]">Risers</span>${p.risers} @ ${p.angle}</div>
+              <div><span class="text-slate-400 font-sans block text-[10px]">Footprint</span>${p.footprint}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" data-load-id="${p.id}" class="btn-load-saved flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">Load Design</button>
+            <button type="button" data-del-id="${p.id}" class="btn-del-saved px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-xs font-semibold transition-colors">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.btn-load-saved').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = savedProjects.find(x => x.id === btn.dataset.loadId);
+          if (item) {
+            Object.assign(state, item.snapshot);
+            updateAll();
+            document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
+            showToast(`Loaded "${item.name}"`);
+          }
+        });
+      });
+
+      wrap.querySelectorAll('.btn-del-saved').forEach(btn => {
+        btn.addEventListener('click', () => {
+          savedProjects = savedProjects.filter(x => x.id !== btn.dataset.delId);
+          persistSavedProjects();
+          renderSavedProjects();
+          showToast('Saved design removed');
+        });
+      });
+    }
+
+    function saveCurrentDesign(customName) {
+      const c = computeStair();
+      const layoutNames = { straight: 'Straight', 'l-shape': 'L-Shaped', 'u-shape': 'U-Shaped', spiral: 'Spiral' };
+      const name = (customName && customName.trim()) || `${layoutNames[state.layout]} (${fmtPrimary(c.H)})`;
+      const item = {
+        id: 'p_' + Date.now(),
+        name,
+        layoutLabel: layoutNames[state.layout],
+        dirSummary: document.getElementById('dir-summary-title').textContent,
+        risers: c.numRisers,
+        angle: `${c.angleDeg.toFixed(1)}°`,
+        footprint: state.layout === 'spiral' ? `Ø ${fmtPrimary(state.spiralDiaMm)}` : `${fmtPrimary(c.footprintLenMm)} × ${fmtPrimary(c.footprintWidMm)}`,
+        snapshot: {
+          layout: state.layout, turnDir: state.turnDir, startCompass: state.startCompass,
+          totalHeightMm: state.totalHeightMm, stairWidthMm: state.stairWidthMm,
+          spiralDiaMm: state.spiralDiaMm, autoRisers: state.autoRisers,
+          preferOddRisers: state.preferOddRisers, targetRiserMm: state.targetRiserMm,
+          manualRisers: state.manualRisers, treadDepthMm: state.treadDepthMm,
+          flight1Pct: state.flight1Pct, gapWidthMm: state.gapWidthMm,
+          slabThicknessMm: state.slabThicknessMm
+        }
+      };
+      savedProjects.unshift(item);
+      persistSavedProjects();
+      renderSavedProjects();
+      showToast(`Saved "${name}" to Projects`);
+    }
+
+    function exportCSV() {
+      const c = computeStair();
+      const lines = ['Riser #,Section,Direction,Cumulative Height'];
+      for (let i = 1; i <= c.numRisers; i++) {
+        let sec = 'Flight 1';
+        let dir = COMPASS_META[state.startCompass].label;
+        if (state.layout === 'l-shape' || state.layout === 'u-shape') {
+          if (i === c.f1Risers) { sec = 'Landing'; dir = `Turn ${state.turnDir === 'right' ? 'Right (CW)' : 'Left (CCW)'}`; }
+          else if (i > c.f1Risers) { sec = 'Flight 2'; dir = COMPASS_META[c.dir2].label; }
+        } else if (state.layout === 'spiral') {
+          sec = `Step ${i}`; dir = `${(i - 1) * c.spiralStepAngleDeg} deg ${state.turnDir === 'right' ? 'CW' : 'CCW'}`;
+        }
+        if (i === c.numRisers) sec += ' (Top Floor)';
+        lines.push(`${i},"${sec}","${dir}","${fmtPrimary(i * c.actualRiserMm)}"`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stair_schedule_${state.layout}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV step schedule');
+    }
+
+
+    // =========================================================================
+    // HOUSE VASTU PLOT PLANNER ENGINE & SCALED SVG BLUEPRINT
+    // =========================================================================
+    const VASTU_FACING_DATA = {
+      N: {
+        label: 'North-Facing',
+        roadSide: 'North (Top)',
+        gateZone: 'N3 – N4 (Mukhya / Bhallata Pada)',
+        doorZone: 'N3 – N4 on North Wall (North-of-Center toward NE)',
+        gateRefCorner: 'North-West (NW) corner moving East',
+        padaStart: 2, padaEnd: 4, // 0-indexed out of 9 padas from NW -> NE
+        gateNote: 'Avoid N1–N2 (extreme NW) and N8–N9 (extreme NE corner pillar). Keep gate opening inward clockwise.',
+        doorNote: 'Place main entrance door in N3–N4 aligned with the gate, opening inward clockwise into a bright foyer.',
+        setback: 'Leave maximum open setback on North & East sides; keep South & West setbacks narrower. Slope plot drainage gently toward North-East.',
+        stairRec: { layout: 'l-shape', turnDir: 'right', startCompass: 'W' },
+        stairTip: 'South-West or West zone; climb East → West or North → South turning Clockwise.'
+      },
+      E: {
+        label: 'East-Facing',
+        roadSide: 'East (Right)',
+        gateZone: 'E3 – E4 (Jayanta / Indra Pada)',
+        doorZone: 'E3 – E4 on East Wall (North-East half of East)',
+        gateRefCorner: 'North-East (NE) corner moving South',
+        padaStart: 2, padaEnd: 4, // 0-indexed out of 9 padas from NE -> SE
+        gateNote: 'E3–E4 brings morning sunlight and smooth entry. Avoid E7–E9 near South-East (Agni) corner.',
+        doorNote: 'Align the main entrance door in E3–E4 facing East; keep the entrance threshold clean and well-lit.',
+        setback: 'Keep generous open space/verandah in East and North; build heavier mass toward South-West.',
+        stairRec: { layout: 'l-shape', turnDir: 'right', startCompass: 'W' },
+        stairTip: 'South or South-West zone; ascend East → West or North → South with Clockwise turn.'
+      },
+      W: {
+        label: 'West-Facing',
+        roadSide: 'West (Left)',
+        gateZone: 'W3 – W4 (Sugriva / Pushpadanta Pada)',
+        doorZone: 'W3 – W4 / W4 – W5 on West Wall (Center-North of West)',
+        gateRefCorner: 'South-West (SW) corner moving North',
+        padaStart: 3, padaEnd: 5, // 3/9 to 5/9 from SW -> NW (center-north of West)
+        gateNote: 'Strictly avoid W1–W2 (South-West corner). Place the gate in the center-to-north segment of the West boundary.',
+        doorNote: 'Position main door in W3–W4 (or W4–W5), opening inward clockwise. A sun-shaded porch helps block harsh evening sun.',
+        setback: 'Keep North and East sides open for morning light; place heavier built mass along South and West.',
+        stairRec: { layout: 'l-shape', turnDir: 'right', startCompass: 'W' },
+        stairTip: 'South or South-West zone; climb East → West turning Clockwise toward North.'
+      },
+      S: {
+        label: 'South-Facing',
+        roadSide: 'South (Bottom)',
+        gateZone: 'S3 – S4 (Vitatha / Grihakshata Pada)',
+        doorZone: 'S3 – S4 on South Wall (East-of-Center toward SE)',
+        gateRefCorner: 'South-East (SE) corner moving West',
+        padaStart: 2, padaEnd: 4, // 2/9 to 4/9 from SE -> SW
+        gateNote: 'For South-facing plots, S3–S4 (between center and SE) is the prime auspicious gate zone. Strictly avoid S7–S9 (SW corner).',
+        doorNote: 'Keep the main door strictly in S3–S4 with a solid, heavier South wall and shaded verandah.',
+        setback: 'Maintain larger open courtyard/setback in North & East; keep South & West walls thicker and slightly higher.',
+        stairRec: { layout: 'u-shape', turnDir: 'right', startCompass: 'S' },
+        stairTip: 'South-West or West zone; climb North → South or East → West turning Clockwise.'
+      }
+    };
+
+    const PADA_RULES = {
+      N: { ref: 'NW corner moving East', good: [3, 4, 5], neutral: [2, 6], names: ['Roga','Naga','Mukhya','Bhallata','Soma','Bhujaga','Aditi','Diti','Shikhi'] },
+      E: { ref: 'NE corner moving South', good: [3, 4], neutral: [2, 5], names: ['Shikhi','Parjanya','Jayanta','Indra','Surya','Satya','Bhrisha','Antariksha','Agni'] },
+      S: { ref: 'SE corner moving West', good: [3, 4], neutral: [2, 5], names: ['Anila','Pusha','Vitatha','Grihakshata','Yama','Gandharva','Bhringraj','Mriga','Pitru'] },
+      W: { ref: 'SW corner moving North', good: [3, 4, 5], neutral: [6], names: ['Dauvarika','Sugriva','Pushpadanta','Varuna','Asura','Shosha','Papyakshma','Roga','Vayu'] }
+    };
+
+    function evaluatePada(side, pada) {
+      const r = PADA_RULES[side];
+      const idx = Math.min(8, Math.max(0, pada - 1));
+      const code = `${side}${pada}`;
+      const deity = r.names[idx];
+      if (r.good.includes(pada)) {
+        return { code, deity, status: 'good', label: 'Auspicious', badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-300', stroke: '#10b981', fill: '#059669' };
+      }
+      if (r.neutral.includes(pada)) {
+        return { code, deity, status: 'neutral', label: 'Moderate', badgeCls: 'bg-amber-100 text-amber-800 border-amber-300', stroke: '#f59e0b', fill: '#d97706' };
+      }
+      return { code, deity, status: 'avoid', label: 'Avoid Zone', badgeCls: 'bg-rose-100 text-rose-800 border-rose-300', stroke: '#f43f5e', fill: '#e11d48' };
+    }
+
+    function fmtPlotDim(mm) {
+      if (state.unit === 'mm') return `${(mm / 1000).toFixed(1)} m`;
+      return `${(mm / MM_PER_FOOT).toFixed(1)} ft`;
+    }
+
+    function renderVastuPlanner() {
+      const info = VASTU_FACING_DATA[state.plotFacing];
+      const ewMm = Math.max(4572, state.plotEwMm);
+      const nsMm = Math.max(4572, state.plotNsMm);
+
+      // Sync buttons & inputs
+      document.querySelectorAll('.vastu-facing-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.facing === state.plotFacing);
+      });
+      document.querySelectorAll('.unit-plot').forEach(el => el.textContent = state.unit === 'mm' ? 'm' : 'ft');
+
+      document.getElementById('rng-plot-ew').value = ewMm;
+      document.getElementById('inp-plot-ew').value = state.unit === 'mm' ? Number((ewMm / 1000).toFixed(1)) : Number((ewMm / MM_PER_FOOT).toFixed(1));
+      document.getElementById('lbl-plot-ew').textContent = fmtPlotDim(ewMm);
+
+      document.getElementById('rng-plot-ns').value = nsMm;
+      document.getElementById('inp-plot-ns').value = state.unit === 'mm' ? Number((nsMm / 1000).toFixed(1)) : Number((nsMm / MM_PER_FOOT).toFixed(1));
+      document.getElementById('lbl-plot-ns').textContent = fmtPlotDim(nsMm);
+
+      const areaSqMm = ewMm * nsMm;
+      document.getElementById('vastu-plot-area').textContent = fmtArea(areaSqMm);
+
+      // Aspect ratio check
+      const ratio = Math.max(ewMm, nsMm) / Math.min(ewMm, nsMm);
+      const ratioBadge = document.getElementById('vastu-ratio-badge');
+      if (ratio <= 1.5) {
+        ratioBadge.textContent = `Aspect Ratio 1 : ${ratio.toFixed(2)} (Ideal)`;
+        ratioBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (ratio <= 2.0) {
+        ratioBadge.textContent = `Aspect Ratio 1 : ${ratio.toFixed(2)} (Acceptable)`;
+        ratioBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200';
+      } else {
+        ratioBadge.textContent = `Aspect Ratio 1 : ${ratio.toFixed(2)} (Long Plot)`;
+        ratioBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      // Sync Gate & Door controls
+      document.querySelectorAll('.gate-side-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.gateSide === state.gateSide);
+      });
+      document.querySelectorAll('.door-side-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.doorSide === state.doorSide);
+      });
+      document.getElementById('rng-gate-pada').value = state.gatePada;
+      document.getElementById('rng-door-pada').value = state.doorPada;
+
+      const gateEval = evaluatePada(state.gateSide, state.gatePada);
+      const doorEval = evaluatePada(state.doorSide, state.doorPada);
+      const gateEdgeMm = (state.gateSide === 'N' || state.gateSide === 'S') ? ewMm : nsMm;
+      const gateCenterOffMm = ((state.gatePada - 0.5) / 9) * gateEdgeMm;
+
+      document.getElementById('lbl-gate-pada').textContent = `${gateEval.code} (${gateEval.deity})`;
+      const gStat = document.getElementById('vastu-gate-status');
+      gStat.textContent = gateEval.label;
+      gStat.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${gateEval.badgeCls}`;
+      document.getElementById('vastu-gate-zone').textContent = `Compound Wall (${state.gateSide}) • Pada ${gateEval.code}`;
+      document.getElementById('vastu-gate-measure').textContent =
+        `Center at ${fmtPrimary(gateCenterOffMm)} from ${PADA_RULES[state.gateSide].ref}`;
+      document.getElementById('vastu-gate-note').textContent =
+        gateEval.status === 'good'
+          ? `Auspicious compound gate zone. Recommended range for ${info.label}: ${info.gateZone}.`
+          : `Consider moving gate to ${PADA_RULES[state.gateSide].good.map(p => state.gateSide + p).join(' / ')} on the ${state.gateSide} compound wall.`;
+
+      const doorPlotEdgeMm = (state.doorSide === 'N' || state.doorSide === 'S') ? ewMm : nsMm;
+      const houseWallMm = Math.min(doorPlotEdgeMm, Math.max(3048, state.houseWallMm));
+      document.getElementById('rng-house-wall').max = Math.round(doorPlotEdgeMm);
+      document.getElementById('rng-house-wall').value = houseWallMm;
+      document.getElementById('inp-house-wall').value = state.unit === 'mm' ? Number((houseWallMm / 1000).toFixed(1)) : Number((houseWallMm / MM_PER_FOOT).toFixed(1));
+      document.getElementById('lbl-house-wall').textContent = fmtPlotDim(houseWallMm);
+
+      const doorPadaW = houseWallMm / 9;
+      const doorStartMm = (state.doorPada - 1) * doorPadaW;
+      const doorEndMm = state.doorPada * doorPadaW;
+      const doorCenterMm = (state.doorPada - 0.5) * doorPadaW;
+
+      document.getElementById('lbl-door-pada').textContent = `${doorEval.code} (${doorEval.deity})`;
+      const dStat = document.getElementById('vastu-door-status');
+      dStat.textContent = doorEval.label;
+      dStat.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${doorEval.badgeCls}`;
+      document.getElementById('vastu-door-zone').textContent = `House Wall (${state.doorSide}, ${fmtPlotDim(houseWallMm)}) • Pada ${doorEval.code}`;
+      document.getElementById('vastu-door-measure').textContent =
+        `Door center at ${fmtPrimary(doorCenterMm)} (zone ${fmtPrimary(doorStartMm)} – ${fmtPrimary(doorEndMm)}) from ${PADA_RULES[state.doorSide].ref}`;
+      document.getElementById('vastu-door-note').textContent =
+        doorEval.status === 'good'
+          ? `Auspicious main door entrance into house. Open inward clockwise.`
+          : `For stronger Vastu, place house door in ${PADA_RULES[state.doorSide].good.map(p => state.doorSide + p).join(' / ')} on the ${state.doorSide} wall.`;
+
+      document.getElementById('vastu-setback-note').textContent = info.setback;
+
+      // Room-by-Room Suggestions
+      const rooms = [
+        { name: 'Pooja / Prayer Room', zone: 'North-East (Ishan)', detail: 'Face East or North while praying. Keep light, clutter-free, and avoid placing under a staircase or next to a toilet.', badge: 'NE', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+        { name: 'Kitchen', zone: 'South-East (Agni)', detail: 'Hob/stove on East platform so the cook faces East. Alt: North-West. Keep sink in NE corner of kitchen.', badge: 'SE', color: 'bg-orange-50 text-orange-800 border-orange-200' },
+        { name: 'Master Bedroom', zone: 'South-West (Nairutya)', detail: 'Heaviest and most grounded zone. Sleep with head toward South or West; place wardrobes along South/West walls.', badge: 'SW', color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+        { name: 'Living / Drawing Hall', zone: state.plotFacing === 'W' || state.plotFacing === 'S' ? 'North-West / North' : 'North / East / NE', detail: 'Bright welcoming space near entrance. Keep heavy sofas on South/West walls so guests face North or East.', badge: 'N / E', color: 'bg-sky-50 text-sky-800 border-sky-200' },
+        { name: 'Staircase', zone: 'South / West / SW', detail: info.stairTip, badge: 'S / W', color: 'bg-blue-50 text-blue-800 border-blue-200' },
+        { name: 'Guest / Kids Bedroom', zone: 'North-West (Vayu)', detail: 'Ideal for guests, unmarried children, or study (West/East). Ensures good airflow and balanced energy.', badge: 'NW', color: 'bg-teal-50 text-teal-800 border-teal-200' },
+        { name: 'Dining Area', zone: 'West or East', detail: 'Close to the SE kitchen. West zone is ideal for dining; avoid placing dining directly facing the main entrance.', badge: 'W', color: 'bg-slate-100 text-slate-800 border-slate-200' },
+        { name: 'Bathrooms & Toilets', zone: 'North-West / West', detail: 'Seat aligned North–South. Strictly avoid North-East (Ishan), South-West corner, and Center (Brahmasthan).', badge: 'NW / W', color: 'bg-rose-50 text-rose-800 border-rose-200' },
+        { name: 'Water Tank & Borewell', zone: 'Borewell NE • Overhead SW', detail: 'Underground sump/borewell in North-East; heavy overhead tank in South-West; septic tank in North-West.', badge: 'NE / SW', color: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+        { name: 'Brahmasthan (Center)', zone: 'Exact Plot Center', detail: 'Keep the central 1/9th zone open, bright, and free of heavy pillars, toilets, or kitchen stoves.', badge: 'CENTER', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+      ];
+
+      document.getElementById('vastu-rooms-grid').innerHTML = rooms.map(r => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-900">${r.name}</div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${r.color} shrink-0">${r.badge}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-emerald-700 mt-0.5">${r.zone}</div>
+          <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${r.detail}</p>
+        </div>
+      `).join('');
+
+      // Draw Scaled 9-Zone Vastu Plot Blueprint SVG
+      const svg = document.getElementById('svg-vastu-plot');
+      const W_SVG = 640, H_SVG = 420;
+      const padX = 115, padY = 66;
+      const availW = W_SVG - padX * 2;
+      const availH = H_SVG - padY * 2;
+      const scale = Math.min(availW / ewMm, availH / nsMm);
+      const pw = ewMm * scale;
+      const ph = nsMm * scale;
+      const x0 = (W_SVG - pw) / 2;
+      const y0 = (H_SVG - ph) / 2;
+
+      // Setbacks: wider open space on North & East, narrower on South & West (Vastu setback)
+      const sbN = Math.max(18, ph * 0.12);
+      const sbE = Math.max(18, pw * 0.12);
+      const sbS = Math.max(10, ph * 0.06);
+      const sbW = Math.max(10, pw * 0.06);
+
+      const maxHw = Math.max(60, pw - sbW - sbE);
+      const maxHh = Math.max(60, ph - sbN - sbS);
+      let hw = maxHw;
+      let hh = maxHh;
+      if (state.doorSide === 'N' || state.doorSide === 'S') {
+        hw = Math.min(maxHw, Math.max(96, houseWallMm * scale));
+      } else {
+        hh = Math.min(maxHh, Math.max(96, houseWallMm * scale));
+      }
+      // Keep house anchored toward SW (leaving more open space in North & East)
+      const hx0 = x0 + sbW;
+      const hy0 = y0 + ph - sbS - hh;
+
+      const cellW = hw / 3;
+      const cellH = hh / 3;
+
+      const zones = [
+        // Row 0 (North)
+        { r: 0, c: 0, code: 'NW', title: 'Guest / Toilet', sub: 'Vayu • Septic', fill: '#f0fdfa', stroke: '#99f6e4', txt: '#115e59' },
+        { r: 0, c: 1, code: 'N',  title: 'Living / Open', sub: 'Kuber • Lawn', fill: '#f0f9ff', stroke: '#bae6fd', txt: '#0369a1' },
+        { r: 0, c: 2, code: 'NE', title: 'Pooja / Water', sub: 'Ishan • Borewell', fill: '#fffbeb', stroke: '#fde68a', txt: '#92400e' },
+        // Row 1 (Center)
+        { r: 1, c: 0, code: 'W',  title: 'Dining / Stair', sub: 'Varuna • Study', fill: '#f8fafc', stroke: '#cbd5e1', txt: '#334155' },
+        { r: 1, c: 1, code: 'CENTER', title: 'Brahmasthan', sub: 'Keep Open & Light', fill: '#ecfdf5', stroke: '#a7f3d0', txt: '#065f46' },
+        { r: 1, c: 2, code: 'E',  title: 'Verandah / Hall', sub: 'Indra • Morning Sun', fill: '#f0f9ff', stroke: '#bae6fd', txt: '#0369a1' },
+        // Row 2 (South)
+        { r: 2, c: 0, code: 'SW', title: 'Master Bedroom', sub: 'Nairutya • OHT', fill: '#eef2ff', stroke: '#c7d2fe', txt: '#3730a3' },
+        { r: 2, c: 1, code: 'S',  title: 'Stair / Bedroom', sub: 'Yama • Heavy Wall', fill: '#eff6ff', stroke: '#93c5fd', txt: '#1d4ed8' },
+        { r: 2, c: 2, code: 'SE', title: 'Kitchen', sub: 'Agni • Cook East', fill: '#fff7ed', stroke: '#fed7aa', txt: '#9a3412' }
+      ];
+
+      let content = '';
+
+      // Road Strip on the facing side
+      const roadThick = 28;
+      if (state.plotFacing === 'N') {
+        content += `<rect x="${x0 - 24}" y="${y0 - roadThick - 10}" width="${pw + 48}" height="${roadThick}" rx="4" fill="#334155" />`;
+        content += `<line x1="${x0 - 14}" y1="${y0 - roadThick / 2 - 10}" x2="${x0 + pw + 14}" y2="${y0 - roadThick / 2 - 10}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" />`;
+        content += `<text x="${x0 + pw / 2}" y="${y0 - roadThick / 2 - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">NORTH ROAD</text>`;
+      } else if (state.plotFacing === 'S') {
+        content += `<rect x="${x0 - 24}" y="${y0 + ph + 10}" width="${pw + 48}" height="${roadThick}" rx="4" fill="#334155" />`;
+        content += `<line x1="${x0 - 14}" y1="${y0 + ph + 10 + roadThick / 2}" x2="${x0 + pw + 14}" y2="${y0 + ph + 10 + roadThick / 2}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" />`;
+        content += `<text x="${x0 + pw / 2}" y="${y0 + ph + 14 + roadThick / 2}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">SOUTH ROAD</text>`;
+      } else if (state.plotFacing === 'W') {
+        content += `<rect x="${x0 - roadThick - 10}" y="${y0 - 20}" width="${roadThick}" height="${ph + 40}" rx="4" fill="#334155" />`;
+        content += `<line x1="${x0 - roadThick / 2 - 10}" y1="${y0 - 10}" x2="${x0 - roadThick / 2 - 10}" y2="${y0 + ph + 10}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" />`;
+        content += `<text x="${x0 - roadThick / 2 - 10}" y="${y0 + ph / 2}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#ffffff" transform="rotate(-90 ${x0 - roadThick / 2 - 10} ${y0 + ph / 2})">WEST ROAD</text>`;
+      } else if (state.plotFacing === 'E') {
+        content += `<rect x="${x0 + pw + 10}" y="${y0 - 20}" width="${roadThick}" height="${ph + 40}" rx="4" fill="#334155" />`;
+        content += `<line x1="${x0 + pw + 10 + roadThick / 2}" y1="${y0 - 10}" x2="${x0 + pw + 10 + roadThick / 2}" y2="${y0 + ph + 10}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" />`;
+        content += `<text x="${x0 + pw + 10 + roadThick / 2}" y="${y0 + ph / 2}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#ffffff" transform="rotate(90 ${x0 + pw + 10 + roadThick / 2} ${y0 + ph / 2})">EAST ROAD</text>`;
+      }
+
+      // Setback lawn / open compound yard fill
+      content += `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.6" />`;
+
+      // Draw 3x3 Vastu Mandala cells inside the inner house building footprint
+      zones.forEach(z => {
+        const cx = hx0 + z.c * cellW;
+        const cy = hy0 + z.r * cellH;
+        content += `<rect x="${cx}" y="${cy}" width="${cellW}" height="${cellH}" fill="${z.fill}" stroke="${z.stroke}" stroke-width="1.1" />`;
+        content += `<text x="${cx + 5}" y="${cy + 12}" font-size="8.5" font-weight="800" fill="${z.txt}" opacity="0.85">${z.code}</text>`;
+        content += `<text x="${cx + cellW / 2}" y="${cy + cellH / 2 - 2}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${z.title}</text>`;
+        content += `<text x="${cx + cellW / 2}" y="${cy + cellH / 2 + 11}" text-anchor="middle" font-size="8" fill="#475569">${z.sub}</text>`;
+      });
+
+      // Inner House Building Wall
+      content += `<rect x="${hx0}" y="${hy0}" width="${hw}" height="${hh}" fill="none" stroke="#1e293b" stroke-width="2" />`;
+
+      // Helper to compute exact segment & center for any pada (1..9) on a rectangle (rx, ry, rw, rh)
+      function padaPos(rx, ry, rw, rh, side, pada, spanPadas) {
+        const pCenter = (pada - 0.5) / 9;
+        const half = (spanPadas / 2) / 9;
+        const t1 = Math.max(0.02, pCenter - half);
+        const t2 = Math.min(0.98, pCenter + half);
+        if (side === 'N') {
+          return { x1: rx + rw * t1, y1: ry, x2: rx + rw * t2, y2: ry, cx: rx + rw * pCenter, cy: ry };
+        }
+        if (side === 'E') {
+          return { x1: rx + rw, y1: ry + rh * t1, x2: rx + rw, y2: ry + rh * t2, cx: rx + rw, cy: ry + rh * pCenter };
+        }
+        if (side === 'S') {
+          return { x1: rx + rw * (1 - t2), y1: ry + rh, x2: rx + rw * (1 - t1), y2: ry + rh, cx: rx + rw * (1 - pCenter), cy: ry + rh };
+        }
+        // W (SW -> NW)
+        return { x1: rx, y1: ry + rh * (1 - t2), x2: rx, y2: ry + rh * (1 - t1), cx: rx, cy: ry + rh * (1 - pCenter) };
+      }
+
+      const gateP = padaPos(x0, y0, pw, ph, state.gateSide, state.gatePada, 1.25);
+      const doorP = padaPos(hx0, hy0, hw, hh, state.doorSide, state.doorPada, 0.95);
+
+      // Dashed entry walkway from Compound Main Gate to House Main Door
+      content += `<line x1="${gateP.cx}" y1="${gateP.cy}" x2="${doorP.cx}" y2="${doorP.cy}" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85" />`;
+
+      // Compound Main Gate marker on outer compound wall
+      content += `<line x1="${gateP.x1}" y1="${gateP.y1}" x2="${gateP.x2}" y2="${gateP.y2}" stroke="${gateEval.stroke}" stroke-width="7.5" stroke-linecap="round" />`;
+      const gTagX = state.gateSide === 'W' ? gateP.cx - 34 : state.gateSide === 'E' ? gateP.cx + 34 : gateP.cx;
+      const gTagY = state.gateSide === 'N' ? gateP.cy - 14 : state.gateSide === 'S' ? gateP.cy + 14 : gateP.cy;
+      content += `<rect x="${gTagX - 31}" y="${gTagY - 9}" width="62" height="17" rx="4" fill="${gateEval.fill}" />`;
+      content += `<text x="${gTagX}" y="${gTagY}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="800" fill="#ffffff">GATE ${gateEval.code}</text>`;
+
+      // House Main Entrance Door marker on inner house wall
+      const doorColor = doorEval.status === 'good' ? '#2563eb' : doorEval.stroke;
+      const doorFill = doorEval.status === 'good' ? '#1d4ed8' : doorEval.fill;
+      content += `<line x1="${doorP.x1}" y1="${doorP.y1}" x2="${doorP.x2}" y2="${doorP.y2}" stroke="${doorColor}" stroke-width="6.5" stroke-linecap="round" />`;
+      const dTagX = state.doorSide === 'W' ? doorP.cx + 36 : state.doorSide === 'E' ? doorP.cx - 36 : doorP.cx;
+      const dTagY = state.doorSide === 'N' ? doorP.cy + 15 : state.doorSide === 'S' ? doorP.cy - 15 : doorP.cy;
+      content += `<rect x="${dTagX - 32}" y="${dTagY - 9}" width="64" height="17" rx="4" fill="${doorFill}" />`;
+      content += `<text x="${dTagX}" y="${dTagY}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="800" fill="#ffffff">DOOR ${doorEval.code}</text>`;
+      // Subtle house main wall dimension badge
+      content += `<text x="${hx0 + hw / 2}" y="${hy0 - 5}" text-anchor="middle" font-size="8.5" font-weight="700" font-family="monospace" fill="#1e40af">House Main Wall (${state.doorSide}): ${fmtPlotDim(houseWallMm)}</text>`;
+
+      // Plot Dimensions labels
+      const ewLabelY = state.plotFacing === 'S' ? y0 - 12 : y0 + ph + 18;
+      content += `<text x="${x0 + pw / 2}" y="${ewLabelY}" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="#0f172a">East–West: ${fmtPlotDim(ewMm)}</text>`;
+
+      const nsLabelX = state.plotFacing === 'E' ? x0 - 16 : x0 + pw + 18;
+      content += `<text x="${nsLabelX}" y="${y0 + ph / 2}" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="#0f172a" transform="rotate(-90 ${nsLabelX} ${y0 + ph / 2})">North–South: ${fmtPlotDim(nsMm)}</text>`;
+
+      // Compact Compass Rose (Top-Right)
+      content += `
+        <g transform="translate(592, 46)">
+          <circle cx="0" cy="0" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+          <polygon points="0,-16 3.5,-4 0,-7 -3.5,-4" fill="#dc2626" />
+          <polygon points="0,16 3.5,4 0,7 -3.5,4" fill="#94a3b8" />
+          <text x="0" y="-25" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626">N</text>
+          <text x="0" y="32" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">S</text>
+          <text x="28" y="3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">E</text>
+          <text x="-28" y="3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">W</text>
+        </g>
+      `;
+
+      svg.innerHTML = content;
+    }
+
+    function copyVastuSummary() {
+      const info = VASTU_FACING_DATA[state.plotFacing];
+      const text = [
+        `VastuStep — House Vastu Plan (${info.label})`,
+        `Plot Size: ${fmtPlotDim(state.plotEwMm)} (E–W) × ${fmtPlotDim(state.plotNsMm)} (N–S) | Area: ${fmtArea(state.plotEwMm * state.plotNsMm)}`,
+        `Compound Wall Main Gate: ${document.getElementById('vastu-gate-zone').textContent} [${document.getElementById('vastu-gate-status').textContent}] (${document.getElementById('vastu-gate-measure').textContent})`,
+        `House Main Entrance Door: ${document.getElementById('vastu-door-zone').textContent} [${document.getElementById('vastu-door-status').textContent}] (${document.getElementById('vastu-door-measure').textContent})`,
+        `Pooja Room & Borewell: North-East (Ishan)`,
+        `Kitchen: South-East (Agni, cook facing East)`,
+        `Master Bedroom & Overhead Tank: South-West (Nairutya)`,
+        `Staircase: ${info.stairTip}`,
+        `Guest / Kids & Septic Tank: North-West (Vayu)`,
+        `Center (Brahmasthan): Keep open & clutter-free`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('House Vastu plan copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    // =========================================================================
+    // UI SYNC & RENDER
+    // =========================================================================
+    function syncInputsFromState() {
+      document.getElementById('btn-unit-ft').className =
+        `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.unit === 'ft' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      document.getElementById('btn-unit-mm').className =
+        `px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${state.unit === 'mm' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+
+      document.querySelectorAll('.unit-primary').forEach(el => el.textContent = state.unit === 'mm' ? 'mm' : 'ft');
+      document.querySelectorAll('.unit-small').forEach(el => el.textContent = state.unit === 'mm' ? 'mm' : 'in');
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.layout === state.layout);
+      });
+
+      const showTurn = state.layout !== 'straight';
+      document.getElementById('turn-dir-group').classList.toggle('hidden', !showTurn);
+      document.getElementById('btn-turn-right').classList.toggle('pill-active', state.turnDir === 'right');
+      document.getElementById('btn-turn-left').classList.toggle('pill-active', state.turnDir === 'left');
+
+      document.querySelectorAll('.compass-btn').forEach(btn => {
+        btn.classList.toggle('pill-active', btn.dataset.dir === state.startCompass);
+      });
+
+      document.getElementById('width-group').classList.toggle('hidden', state.layout === 'spiral');
+      document.getElementById('spiral-dia-group').classList.toggle('hidden', state.layout !== 'spiral');
+
+      const hasSplit = state.layout === 'l-shape' || state.layout === 'u-shape';
+      document.getElementById('split-group').classList.toggle('hidden', !hasSplit);
+      document.getElementById('gap-group').classList.toggle('hidden', state.layout !== 'u-shape');
+
+      document.getElementById('chk-auto-risers').checked = state.autoRisers;
+      document.getElementById('chk-odd-risers').checked = state.preferOddRisers;
+      document.getElementById('auto-riser-group').classList.toggle('hidden', !state.autoRisers);
+      document.getElementById('manual-riser-group').classList.toggle('hidden', state.autoRisers);
+
+      document.getElementById('rng-height').value = state.totalHeightMm;
+      document.getElementById('inp-height').value = mmToInputPrimary(state.totalHeightMm);
+      document.getElementById('lbl-height-val').textContent = fmtPrimary(state.totalHeightMm);
+
+      document.getElementById('rng-width').value = state.stairWidthMm;
+      document.getElementById('inp-width').value = mmToInputPrimary(state.stairWidthMm);
+      document.getElementById('lbl-width-val').textContent = fmtPrimary(state.stairWidthMm);
+
+      document.getElementById('rng-spiral-dia').value = state.spiralDiaMm;
+      document.getElementById('inp-spiral-dia').value = mmToInputPrimary(state.spiralDiaMm);
+      document.getElementById('lbl-spiral-dia-val').textContent = fmtPrimary(state.spiralDiaMm);
+
+      document.getElementById('rng-target-riser').value = state.targetRiserMm;
+      document.getElementById('inp-target-riser').value = mmToInputSmall(state.targetRiserMm);
+      document.getElementById('lbl-target-riser-val').textContent = fmtSmall(state.targetRiserMm);
+
+      document.getElementById('rng-riser-count').value = state.manualRisers;
+      document.getElementById('inp-riser-count').value = state.manualRisers;
+      document.getElementById('lbl-manual-risers').textContent = `${state.manualRisers} risers`;
+
+      document.getElementById('rng-tread').value = state.treadDepthMm;
+      document.getElementById('inp-tread').value = mmToInputSmall(state.treadDepthMm);
+      document.getElementById('lbl-tread-val').textContent = fmtSmall(state.treadDepthMm);
+
+      document.getElementById('rng-split').value = state.flight1Pct;
+
+      document.getElementById('rng-gap').value = state.gapWidthMm;
+      document.getElementById('inp-gap').value = mmToInputSmall(state.gapWidthMm);
+      document.getElementById('lbl-gap-val').textContent = fmtSmall(state.gapWidthMm);
+
+      document.getElementById('rng-slab').value = state.slabThicknessMm;
+      document.getElementById('inp-slab').value = mmToInputSmall(state.slabThicknessMm);
+      document.getElementById('lbl-slab-val').textContent = fmtSmall(state.slabThicknessMm);
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.view === state.activeView);
+        btn.classList.toggle('text-slate-600', btn.dataset.view !== state.activeView);
+      });
+
+      const panelPlan = document.getElementById('panel-plan');
+      const panel3D = document.getElementById('panel-3d');
+      const panelElev = document.getElementById('panel-elevation');
+      const grid = document.getElementById('viz-container');
+
+      panelPlan.classList.add('hidden');
+      panel3D.classList.add('hidden');
+      panelElev.classList.add('hidden');
+      panelPlan.classList.remove('md:col-span-2');
+      panel3D.classList.remove('md:col-span-2');
+
+      if (state.activeView === 'split') {
+        panelPlan.classList.remove('hidden');
+        panel3D.classList.remove('hidden');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200';
+      } else if (state.activeView === 'plan') {
+        panelPlan.classList.remove('hidden');
+        panelPlan.classList.add('md:col-span-2');
+      } else if (state.activeView === '3d') {
+        panel3D.classList.remove('hidden');
+        panel3D.classList.add('md:col-span-2');
+      } else if (state.activeView === 'elevation') {
+        panelElev.classList.remove('hidden');
+      }
+    }
+
+    function updateAll() {
+      syncInputsFromState();
+      const calc = computeStair();
+
+      document.getElementById('lbl-split-val').textContent =
+        `F1: ${calc.f1Risers} risers • F2: ${calc.f2Risers} risers`;
+
+      const startMeta = COMPASS_META[state.startCompass];
+      const endMeta = COMPASS_META[calc.dir2];
+      const turnText = state.turnDir === 'right' ? 'Right (Clockwise)' : 'Left (Anti-Clockwise)';
+      const layoutNames = { straight: 'Straight', 'l-shape': 'L-Shaped', 'u-shape': 'U-Shaped', spiral: 'Spiral' };
+
+      // Update Hero Live Snapshot
+      document.getElementById('hero-layout-pill').textContent =
+        state.layout === 'straight' ? 'Straight Flight' : `${layoutNames[state.layout]} • ${state.turnDir === 'right' ? 'Clockwise' : 'Anti-CW'}`;
+      document.getElementById('hero-dir').textContent = startMeta.label;
+      document.getElementById('hero-risers').textContent = `${calc.numRisers} @ ${calc.angleDeg.toFixed(1)}°`;
+      document.getElementById('hero-footprint').textContent =
+        state.layout === 'spiral' ? `Ø ${fmtPrimary(state.spiralDiaMm)}` : `${fmtPrimary(calc.footprintLenMm)} × ${fmtPrimary(calc.footprintWidMm)}`;
+      document.getElementById('hero-concrete').textContent = fmtVolumeShort(calc.concreteCuMm);
+
+      // Direction banner
+      let titleStr = `${startMeta.label} — Straight Stair`;
+      let descStr = `Ascends straight ${startMeta.label} in one continuous flight of ${calc.numRisers} risers.`;
+
+      if (state.layout === 'l-shape') {
+        titleStr = `L-Shape • ${turnText}`;
+        descStr = `Flight 1 climbs ${startMeta.label} (${calc.f1Risers} risers), turns 90° ${turnText} at landing, then Flight 2 finishes ${endMeta.label} (${calc.f2Risers} risers).`;
+      } else if (state.layout === 'u-shape') {
+        titleStr = `U-Shape Dog-Leg • ${turnText}`;
+        descStr = `Flight 1 climbs ${startMeta.label} (${calc.f1Risers} risers), reverses 180° ${turnText} at mid-landing, and returns ${endMeta.label} (${calc.f2Risers} risers).`;
+      } else if (state.layout === 'spiral') {
+        titleStr = `Spiral Stair • ${turnText}`;
+        descStr = `Starts facing ${startMeta.short}, rotates ${calc.spiralTotalDeg}° ${turnText} around center pole across ${calc.numRisers} risers.`;
+      }
+
+      document.getElementById('dir-summary-title').textContent = titleStr;
+      document.getElementById('dir-summary-desc').textContent = descStr;
+
+      const badge = document.getElementById('vastu-badge');
+      document.getElementById('vastu-badge-text').textContent = calc.vastuLabel;
+      if (calc.vastuStatus === 'good') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-50 border-emerald-200 text-emerald-700 shrink-0 self-start sm:self-center';
+      } else if (calc.vastuStatus === 'warn') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-50 border-amber-200 text-amber-700 shrink-0 self-start sm:self-center';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-100 border-slate-200 text-slate-700 shrink-0 self-start sm:self-center';
+      }
+
+      // KPIs
+      document.getElementById('kpi-risers').textContent = calc.numRisers;
+      document.getElementById('kpi-treads').textContent = calc.numTreads;
+      document.getElementById('kpi-riser-height').textContent = `${fmtSmall(calc.actualRiserMm)} riser`;
+
+      document.getElementById('kpi-footprint').textContent =
+        state.layout === 'spiral'
+          ? `Ø ${fmtPrimary(state.spiralDiaMm)}`
+          : `${fmtPrimary(calc.footprintLenMm)} × ${fmtPrimary(calc.footprintWidMm)}`;
+      document.getElementById('kpi-area').textContent = `${fmtArea(calc.footprintAreaSqMm)} floor space`;
+
+      document.getElementById('kpi-angle').textContent = `${calc.angleDeg.toFixed(1)}°`;
+      const angleBadge = document.getElementById('kpi-angle-badge');
+      if (calc.angleDeg >= 30 && calc.angleDeg <= 37) {
+        angleBadge.textContent = 'Ideal (30°–37°)';
+        angleBadge.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5';
+      } else if (calc.angleDeg >= 25 && calc.angleDeg <= 42) {
+        angleBadge.textContent = 'Acceptable (25°–42°)';
+        angleBadge.className = 'text-[11px] font-semibold text-amber-600 mt-0.5';
+      } else {
+        angleBadge.textContent = calc.angleDeg > 42 ? 'Too Steep (>42°)' : 'Very Shallow (<25°)';
+        angleBadge.className = 'text-[11px] font-semibold text-rose-600 mt-0.5';
+      }
+
+      document.getElementById('kpi-blondel').textContent = fmtSmall(calc.blondelMm);
+      const blondelBadge = document.getElementById('kpi-blondel-badge');
+      if (calc.blondelMm >= 600 && calc.blondelMm <= 650) {
+        blondelBadge.textContent = 'Ideal Comfort';
+        blondelBadge.className = 'text-[11px] font-semibold text-emerald-700 mt-0.5';
+      } else if (calc.blondelMm >= 570 && calc.blondelMm <= 680) {
+        blondelBadge.textContent = 'Acceptable';
+        blondelBadge.className = 'text-[11px] font-semibold text-amber-600 mt-0.5';
+      } else {
+        blondelBadge.textContent = 'Adjust Riser/Tread';
+        blondelBadge.className = 'text-[11px] font-semibold text-rose-600 mt-0.5';
+      }
+
+      // Spec List
+      const specRows = [
+        ['Exact Riser Height', fmtSmall(calc.actualRiserMm), calc.actualRiserMm >= 145 && calc.actualRiserMm <= 190 ? 'text-emerald-700' : 'text-amber-600'],
+        ['Tread Depth (Going)', fmtSmall(calc.T), calc.T >= 240 ? 'text-emerald-700' : 'text-amber-600'],
+        ['Stringer / Waist Length', calc.stringer2Mm > 0 ? `${fmtPrimary(calc.stringer1Mm)} + ${fmtPrimary(calc.stringer2Mm)}` : fmtPrimary(calc.stringer1Mm), 'text-slate-900'],
+        ...(calc.landingElevMm > 0 ? [['Mid-Landing Elevation', fmtPrimary(calc.landingElevMm), 'text-blue-700']] : []),
+        ['Min. Ceiling Opening (7 ft headroom)', fmtPrimary(calc.minOpeningMm), 'text-slate-900'],
+        ['Riser Count Parity', calc.numRisers % 2 === 1 ? `${calc.numRisers} (Odd)` : `${calc.numRisers} (Even)`, 'text-slate-700']
+      ];
+      document.getElementById('spec-list').innerHTML = specRows.map(([k, v, cls]) => `
+        <div class="flex justify-between py-1 border-b border-slate-100 last:border-0">
+          <dt class="text-slate-500">${k}</dt>
+          <dd class="font-mono font-semibold ${cls}">${v}</dd>
+        </div>
+      `).join('');
+
+      // Material List
+      const m3 = calc.concreteCuMm / 1e9;
+      const cementBags = Math.ceil(m3 * 8 * 1.1);
+      const sandCuFt = (m3 * 0.44 * 35.3147 * 1.1).toFixed(1);
+      const aggCuFt = (m3 * 0.88 * 35.3147 * 1.1).toFixed(1);
+      const steelKg = Math.round(m3 * 95);
+
+      const matRows = [
+        ['Total Concrete Volume', fmtVolume(calc.concreteCuMm)],
+        ['Cement (50 kg bags, M20)', `~${cementBags} bags`],
+        ['Sand (Fine Aggregate)', `~${sandCuFt} cu.ft`],
+        ['Crushed Stone (20mm)', `~${aggCuFt} cu.ft`],
+        ['Est. Rebar Steel (~95 kg/m³)', `~${steelKg} kg`]
+      ];
+      document.getElementById('material-list').innerHTML = matRows.map(([k, v]) => `
+        <div class="flex justify-between py-1 border-b border-slate-100 last:border-0">
+          <dt class="text-slate-500">${k}</dt>
+          <dd class="font-mono font-semibold text-slate-900">${v}</dd>
+        </div>
+      `).join('');
+
+      // Step-by-step table
+      document.getElementById('table-step-count').textContent = calc.numRisers;
+      let rowsHtml = '';
+      for (let i = 1; i <= calc.numRisers; i++) {
+        let sec = 'Flight 1';
+        let dir = COMPASS_META[state.startCompass].label;
+        if (state.layout === 'l-shape' || state.layout === 'u-shape') {
+          if (i === calc.f1Risers) {
+            sec = 'Landing';
+            dir = `Turn ${state.turnDir === 'right' ? 'Right (CW)' : 'Left (CCW)'}`;
+          } else if (i > calc.f1Risers) {
+            sec = 'Flight 2';
+            dir = COMPASS_META[calc.dir2].label;
+          }
+        } else if (state.layout === 'spiral') {
+          sec = `Step ${i}`;
+          dir = `${(i - 1) * calc.spiralStepAngleDeg}° ${state.turnDir === 'right' ? 'CW' : 'CCW'}`;
+        }
+        if (i === calc.numRisers) sec += ' (Top Floor)';
+        rowsHtml += `
+          <tr class="${sec.includes('Landing') ? 'bg-indigo-50/70 font-semibold' : ''}">
+            <td class="px-4 py-1.5 text-slate-700">#${i}</td>
+            <td class="px-4 py-1.5 text-slate-700 font-sans">${sec}</td>
+            <td class="px-4 py-1.5 text-slate-600 font-sans">${dir}</td>
+            <td class="px-4 py-1.5 text-right text-slate-900">${fmtPrimary(i * calc.actualRiserMm)}</td>
+          </tr>
+        `;
+      }
+      document.getElementById('step-table-body').innerHTML = rowsHtml;
+
+      if (state.activeView === 'split' || state.activeView === 'plan') renderPlanSVG(calc);
+      if (state.activeView === 'split' || state.activeView === '3d') render3DCanvas(calc);
+      if (state.activeView === 'elevation') renderElevationSVG(calc);
+      renderVastuPlanner();
+    }
+
+    // =========================================================================
+    // PRESETS & CLIPBOARD
+    // =========================================================================
+    const PRESETS = {
+      'home-straight': { layout: 'straight', startCompass: 'W', totalHeightMm: 3048, stairWidthMm: 1067, treadDepthMm: 254, autoRisers: true, preferOddRisers: true },
+      'l-clockwise':   { layout: 'l-shape', turnDir: 'right', startCompass: 'S', totalHeightMm: 3048, stairWidthMm: 1067, treadDepthMm: 254, flight1Pct: 53, autoRisers: true, preferOddRisers: true },
+      'u-dogleg':      { layout: 'u-shape', turnDir: 'right', startCompass: 'W', totalHeightMm: 3200, stairWidthMm: 1067, treadDepthMm: 254, flight1Pct: 50, gapWidthMm: 152, autoRisers: true, preferOddRisers: true },
+      'vastu-ew':      { layout: 'l-shape', turnDir: 'right', startCompass: 'W', totalHeightMm: 3048, stairWidthMm: 1067, treadDepthMm: 254, flight1Pct: 53, autoRisers: true, preferOddRisers: true },
+      'spiral-terrace':{ layout: 'spiral', turnDir: 'right', startCompass: 'W', totalHeightMm: 3048, spiralDiaMm: 1829, treadDepthMm: 240, autoRisers: true, preferOddRisers: true }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function copySummary() {
+      const c = computeStair();
+      const text = [
+        `VastuStep — Staircase Design (${state.layout.toUpperCase()})`,
+        `Direction: ${document.getElementById('dir-summary-title').textContent}`,
+        `Path: ${document.getElementById('dir-summary-desc').textContent}`,
+        `Floor-to-Floor Height: ${fmtPrimary(c.H)}`,
+        `Risers: ${c.numRisers} @ ${fmtSmall(c.actualRiserMm)} | Treads: ${c.numTreads} @ ${fmtSmall(c.T)}`,
+        `Footprint: ${state.layout === 'spiral' ? 'Ø ' + fmtPrimary(state.spiralDiaMm) : fmtPrimary(c.footprintLenMm) + ' × ' + fmtPrimary(c.footprintWidMm)}`,
+        `Pitch Angle: ${c.angleDeg.toFixed(1)}° | Blondel (2R+T): ${fmtSmall(c.blondelMm)}`,
+        `Est. Concrete Volume: ${fmtVolume(c.concreteCuMm)}`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Stair specifications copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Stair specifications copied!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // EVENT WIRING
+    // =========================================================================
+    function initEvents() {
+      // Mobile nav menu
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+      });
+
+      // Units
+      document.getElementById('btn-unit-ft').addEventListener('click', () => { state.unit = 'ft'; updateAll(); });
+      document.getElementById('btn-unit-mm').addEventListener('click', () => { state.unit = 'mm'; updateAll(); });
+
+      // Toolbar actions
+      document.getElementById('btn-copy-summary').addEventListener('click', copySummary);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-save-project').addEventListener('click', () => saveCurrentDesign(''));
+      document.getElementById('btn-save-named').addEventListener('click', () => {
+        const inp = document.getElementById('inp-project-name');
+        saveCurrentDesign(inp.value);
+        inp.value = '';
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Object.assign(state, PRESETS[btn.dataset.preset]);
+          updateAll();
+          showToast(`Loaded "${btn.textContent}" preset`);
+        });
+      });
+
+      // Layout Library cards
+      document.querySelectorAll('.load-layout-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.layout = btn.dataset.loadLayout;
+          updateAll();
+          document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
+          showToast(`Switched to ${btn.textContent.replace('Load ', '')}`);
+        });
+      });
+
+      // Layout buttons
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.layout = btn.dataset.layout; updateAll(); });
+      });
+
+      // Turn direction
+      document.getElementById('btn-turn-right').addEventListener('click', () => { state.turnDir = 'right'; updateAll(); });
+      document.getElementById('btn-turn-left').addEventListener('click', () => { state.turnDir = 'left'; updateAll(); });
+
+      // Compass direction
+      document.querySelectorAll('.compass-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.startCompass = btn.dataset.dir; updateAll(); });
+      });
+
+      // View tabs
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.addEventListener('click', () => { state.activeView = btn.dataset.view; updateAll(); });
+      });
+
+      // Checkboxes
+      document.getElementById('chk-auto-risers').addEventListener('change', e => {
+        state.autoRisers = e.target.checked;
+        if (!state.autoRisers) state.manualRisers = computeStair().numRisers;
+        updateAll();
+      });
+      document.getElementById('chk-odd-risers').addEventListener('change', e => {
+        state.preferOddRisers = e.target.checked;
+        updateAll();
+      });
+
+      function bindPair(rngId, inpId, key, toMmFn, minMm, maxMm) {
+        document.getElementById(rngId).addEventListener('input', e => {
+          state[key] = Number(e.target.value);
+          updateAll();
+        });
+        document.getElementById(inpId).addEventListener('change', e => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v)) {
+            state[key] = Math.min(maxMm, Math.max(minMm, toMmFn(v)));
+            updateAll();
+          }
+        });
+      }
+
+      bindPair('rng-height', 'inp-height', 'totalHeightMm', inputPrimaryToMm, 1000, 6000);
+      bindPair('rng-width', 'inp-width', 'stairWidthMm', inputPrimaryToMm, 600, 2500);
+      bindPair('rng-spiral-dia', 'inp-spiral-dia', 'spiralDiaMm', inputPrimaryToMm, 1100, 3500);
+      bindPair('rng-target-riser', 'inp-target-riser', 'targetRiserMm', inputSmallToMm, 120, 220);
+      bindPair('rng-tread', 'inp-tread', 'treadDepthMm', inputSmallToMm, 180, 400);
+      bindPair('rng-gap', 'inp-gap', 'gapWidthMm', inputSmallToMm, 50, 1200);
+      bindPair('rng-slab', 'inp-slab', 'slabThicknessMm', inputSmallToMm, 100, 350);
+
+      document.getElementById('rng-riser-count').addEventListener('input', e => { state.manualRisers = Number(e.target.value); updateAll(); });
+      document.getElementById('inp-riser-count').addEventListener('change', e => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v)) { state.manualRisers = Math.min(40, Math.max(3, v)); updateAll(); }
+      });
+      document.getElementById('rng-split').addEventListener('input', e => { state.flight1Pct = Number(e.target.value); updateAll(); });
+
+      // Step schedule accordion
+      document.getElementById('btn-toggle-table').addEventListener('click', () => {
+        state.tableOpen = !state.tableOpen;
+        document.getElementById('step-table-wrap').classList.toggle('hidden', !state.tableOpen);
+        document.getElementById('table-chevron').style.transform = state.tableOpen ? 'rotate(180deg)' : '';
+      });
+
+      // FAQ Accordions
+      document.querySelectorAll('.faq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = btn.nextElementSibling;
+          const icon = btn.querySelector('.faq-icon');
+          const isOpen = !body.classList.contains('hidden');
+          body.classList.toggle('hidden', isOpen);
+          if (icon) icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+      });
+
+      // 3D Orbit Drag & Zoom
+      const c3d = document.getElementById('canvas-3d');
+      let dragging = false, lastX = 0, lastY = 0;
+
+      c3d.addEventListener('pointerdown', e => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        c3d.setPointerCapture(e.pointerId);
+      });
+      c3d.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        state.camYaw -= dx * 0.01;
+        state.camPitch = Math.max(0.12, Math.min(1.42, state.camPitch + dy * 0.01));
+        render3DCanvas(computeStair());
+      });
+      c3d.addEventListener('pointerup', () => { dragging = false; });
+      c3d.addEventListener('pointercancel', () => { dragging = false; });
+      c3d.addEventListener('wheel', e => {
+        e.preventDefault();
+        state.camZoom = Math.max(0.55, Math.min(2.2, state.camZoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+        render3DCanvas(computeStair());
+      }, { passive: false });
+
+      document.getElementById('btn-reset-3d').addEventListener('click', () => {
+        state.camYaw = -0.38; state.camPitch = 0.58; state.camZoom = 1.0;
+        render3DCanvas(computeStair());
+      });
+
+      // House Vastu Plot Planner events
+      document.querySelectorAll('.vastu-facing-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.plotFacing = btn.dataset.facing;
+          state.gateSide = state.plotFacing;
+          state.doorSide = state.plotFacing;
+          state.gatePada = 4;
+          state.doorPada = 4;
+          renderVastuPlanner();
+        });
+      });
+
+      document.querySelectorAll('.gate-side-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gateSide = btn.dataset.gateSide;
+          renderVastuPlanner();
+        });
+      });
+      document.getElementById('rng-gate-pada').addEventListener('input', e => {
+        state.gatePada = Number(e.target.value);
+        renderVastuPlanner();
+      });
+
+      document.querySelectorAll('.door-side-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.doorSide = btn.dataset.doorSide;
+          renderVastuPlanner();
+        });
+      });
+      document.getElementById('rng-house-wall').addEventListener('input', e => {
+        state.houseWallMm = Number(e.target.value);
+        renderVastuPlanner();
+      });
+      document.getElementById('inp-house-wall').addEventListener('change', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          const mm = state.unit === 'mm' ? v * 1000 : v * MM_PER_FOOT;
+          const maxEdge = (state.doorSide === 'N' || state.doorSide === 'S') ? state.plotEwMm : state.plotNsMm;
+          state.houseWallMm = Math.min(maxEdge, Math.max(3048, mm));
+          renderVastuPlanner();
+        }
+      });
+      document.querySelectorAll('.wall-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const maxEdge = (state.doorSide === 'N' || state.doorSide === 'S') ? state.plotEwMm : state.plotNsMm;
+          state.houseWallMm = Math.min(maxEdge, Number(btn.dataset.wallFt) * MM_PER_FOOT);
+          renderVastuPlanner();
+        });
+      });
+      document.getElementById('rng-door-pada').addEventListener('input', e => {
+        state.doorPada = Number(e.target.value);
+        renderVastuPlanner();
+      });
+
+      document.getElementById('btn-auto-gate-door').addEventListener('click', () => {
+        state.gateSide = state.plotFacing;
+        state.doorSide = state.plotFacing;
+        state.gatePada = 4;
+        state.doorPada = 4;
+        renderVastuPlanner();
+        showToast('Aligned Main Gate & Main Door to optimal Vastu pada');
+      });
+
+      document.querySelectorAll('.plot-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.plotEwMm = Number(btn.dataset.plotW) * MM_PER_FOOT;
+          state.plotNsMm = Number(btn.dataset.plotL) * MM_PER_FOOT;
+          renderVastuPlanner();
+          showToast(`Plot set to ${btn.textContent}`);
+        });
+      });
+
+      document.getElementById('rng-plot-ew').addEventListener('input', e => {
+        state.plotEwMm = Number(e.target.value);
+        renderVastuPlanner();
+      });
+      document.getElementById('inp-plot-ew').addEventListener('change', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          const mm = state.unit === 'mm' ? v * 1000 : v * MM_PER_FOOT;
+          state.plotEwMm = Math.min(45720, Math.max(4572, mm));
+          renderVastuPlanner();
+        }
+      });
+
+      document.getElementById('rng-plot-ns').addEventListener('input', e => {
+        state.plotNsMm = Number(e.target.value);
+        renderVastuPlanner();
+      });
+      document.getElementById('inp-plot-ns').addEventListener('change', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          const mm = state.unit === 'mm' ? v * 1000 : v * MM_PER_FOOT;
+          state.plotNsMm = Math.min(45720, Math.max(4572, mm));
+          renderVastuPlanner();
+        }
+      });
+
+      document.getElementById('btn-copy-vastu').addEventListener('click', copyVastuSummary);
+      document.getElementById('btn-sync-vastu-stair').addEventListener('click', () => {
+        const rec = VASTU_FACING_DATA[state.plotFacing].stairRec;
+        Object.assign(state, rec, { preferOddRisers: true, autoRisers: true });
+        updateAll();
+        document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
+        showToast(`Applied ${VASTU_FACING_DATA[state.plotFacing].label} Vastu staircase to calculator!`);
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeView === 'split' || state.activeView === '3d') render3DCanvas(computeStair());
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      loadSavedProjects();
+      initEvents();
+      updateAll();
+      renderSavedProjects();
+    });
+  </script>
+</body>
+</html>
